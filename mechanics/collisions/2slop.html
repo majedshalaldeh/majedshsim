@@ -213,57 +213,71 @@
     .dock{ max-height:78vh; }
   }
 
-  /* ================= TABLETS (761px - 1199px) ================= */
+  /* ================= TABLETS (761px - 1199px) : compact panels ================= */
   @media (min-width:761px) and (max-width:1199px){
-    .brand{ max-width:min(56vw, 460px); padding:9px 18px; }
-    .brand .credit-line{ font-size:10.5px; }
+    .brand{ max-width:min(56vw, 440px); padding:6px 14px; line-height:1.4; }
+    .brand b{ font-size:14px; }
+    .brand span{ font-size:11px; }
+    .brand .credit-line{ font-size:10px; margin-top:1px; }
+    .nav-btn{ padding:9px 13px; font-size:13px; min-height:40px; }
 
-    .nav-btn{ padding:12px 16px; font-size:13.5px; min-height:44px; }
-
-    /* readings panel never runs under the control dock */
+    /* ---- readings panel: small, never runs under the dock ---- */
     .readouts{
-      width:200px; padding:12px 14px; font-size:11.5px; top:92px;
-      max-height:calc(100vh - 92px - var(--dock-h, 44vh) - 32px);
-      max-height:calc(100dvh - 92px - var(--dock-h, 44vh) - 32px);
+      width:168px; padding:8px 10px; font-size:10.5px; top:86px;
+      max-height:calc(100vh - 86px - var(--dock-h, 34vh) - 28px);
+      max-height:calc(100dvh - 86px - var(--dock-h, 34vh) - 28px);
     }
-    .logo-badge{ width:84px; height:84px; margin-bottom:8px; }
-    #log-box{ max-height:90px; }
+    .readouts h3{ font-size:11px; margin:0 0 5px; }
+    .readouts h3[style]{ margin-top:6px !important; }
+    .row-stat{ padding:2px 0; gap:6px; }
+    .row-stat span:last-child{ white-space:nowrap; }
+    .logo-badge{ width:52px; height:52px; padding:3px; margin-bottom:6px; }
+    #log-box{ max-height:56px; margin-top:6px; padding-top:5px; gap:3px; }
+    #log-box .entry{ font-size:10.5px; }
 
-    /* larger touch targets */
-    input[type=range]{ height:10px; }
-    input[type=range]::-webkit-slider-thumb{ width:30px; height:30px; }
-    input[type=range]::-moz-range-thumb{ width:30px; height:30px; }
-    .ctrl{ gap:6px; }
-    .ctrl label{ font-size:12px; }
-    .side-controls{ gap:12px; }
-    .side-controls .title{ font-size:13px; }
-    .action-btns button{ min-height:48px; padding:12px 20px; font-size:14px; }
-    #enable3{ width:22px !important; height:22px !important; }
+    /* ---- control dock: tight spacing, thin sliders ---- */
+    .dock{
+      width:min(96vw, 900px); padding:8px 14px 8px; gap:6px 14px;
+      max-height:36vh; border-radius:16px;
+    }
+    .side-controls{ gap:5px; }
+    .side-controls .title{ font-size:11.5px; margin-bottom:0; }
+    .ctrl{ gap:2px; }
+    .ctrl label{ font-size:10.5px; }
+    input[type=range]{ height:6px; margin:5px 0 3px; }
+    input[type=range]::-webkit-slider-thumb{ width:20px; height:20px; border-width:2px; }
+    input[type=range]::-moz-range-thumb{ width:20px; height:20px; border-width:2px; }
+    #enable3{ width:18px !important; height:18px !important; }
 
-    .dock{ width:min(96vw, 980px); padding:14px 20px 12px; max-height:46vh; }
+    /* middle column becomes a 2-column grid instead of one tall stack */
+    .mid-controls{
+      display:grid; grid-template-columns:repeat(2, 128px); gap:5px 12px;
+      align-items:start; justify-items:stretch; padding-top:0;
+    }
+    .mid-controls .ctrl{ width:auto; }
+    #m3ctrl{ grid-column:1 / -1; }
+    .mid-controls .action-btns{ grid-column:1 / -1; gap:6px; justify-content:center; }
+    .action-btns button{ min-height:40px; padding:8px 10px; font-size:12px; flex:1; white-space:nowrap; }
+
     .hint{
-      display:block; font-size:12px;
-      bottom:calc(var(--dock-h, 40vh) + 14px + 14px + env(safe-area-inset-bottom));
+      display:block; font-size:11.5px;
+      bottom:calc(var(--dock-h, 30vh) + 14px + 12px + env(safe-area-inset-bottom));
     }
   }
 
-  /* tablet in portrait: two columns of sliders + full-width extra controls */
+  /* tablet in portrait: two columns of sliders + a compact 3-column extras row */
   @media (min-width:761px) and (max-width:1023px) and (orientation:portrait){
     .dock{
-      grid-template-columns:1fr 1fr;
-      grid-template-areas:"left right" "mid mid";
-      width:96vw; max-height:52vh;
+      grid-template-columns:1fr 1fr; grid-template-areas:"left right" "mid mid";
+      width:96vw; max-height:42vh;
     }
     .side-controls.left{ grid-area:left; }
     .side-controls.right{ grid-area:right; }
     .mid-controls{
-      grid-area:mid; display:grid; grid-template-columns:repeat(3, 1fr);
-      gap:12px 18px; width:100%; align-items:start;
-      padding-top:12px; border-top:1px solid var(--line);
+      grid-area:mid; grid-template-columns:repeat(3, 1fr); gap:6px 14px;
+      width:100%; padding-top:6px; border-top:1px solid var(--line);
     }
-    .mid-controls .ctrl{ width:auto; }
-    .mid-controls .action-btns{ grid-column:1 / -1; justify-content:center; }
-    .readouts{ width:184px; }
+    .readouts{ width:156px; }
   }
 </style>
 </head>
@@ -689,7 +703,6 @@
     const aspect = w/h;
     camera.aspect = aspect;
     if (isTablet && aspect < BASE_ASPECT){
-      // widen the vertical FOV so the horizontal coverage stays the same
       const t = Math.tan(THREE.MathUtils.degToRad(BASE_FOV/2)) * BASE_ASPECT / aspect;
       camera.fov = Math.min(80, THREE.MathUtils.radToDeg(2*Math.atan(t)));
     } else {
