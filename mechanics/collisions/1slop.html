@@ -229,6 +229,59 @@
     .readouts{ max-height:80vh; top:70px; }
     .dock{ max-height:78vh; }
   }
+
+  /* ================= TABLETS (761px - 1199px) ================= */
+  @media (min-width:761px) and (max-width:1199px){
+    .brand{ max-width:min(56vw, 460px); padding:9px 18px; }
+    .brand .credit-line{ font-size:10.5px; }
+
+    .nav-btn{ padding:12px 16px; font-size:13.5px; min-height:44px; }
+
+    /* readings panel never runs under the control dock */
+    .readouts{
+      width:200px; padding:12px 14px; font-size:11.5px; top:92px;
+      max-height:calc(100vh - 92px - var(--dock-h, 44vh) - 32px);
+      max-height:calc(100dvh - 92px - var(--dock-h, 44vh) - 32px);
+    }
+    .logo-badge{ width:84px; height:84px; margin-bottom:8px; }
+    #log-box{ max-height:90px; }
+
+    /* larger touch targets */
+    input[type=range]{ height:10px; }
+    input[type=range]::-webkit-slider-thumb{ width:30px; height:30px; }
+    input[type=range]::-moz-range-thumb{ width:30px; height:30px; }
+    .ctrl{ gap:6px; }
+    .ctrl label{ font-size:12px; }
+    .side-controls{ gap:12px; }
+    .side-controls .title{ font-size:13px; }
+    .action-btns button{ min-height:48px; padding:12px 20px; font-size:14px; }
+    #enable3{ width:22px !important; height:22px !important; }
+
+    .dock{ width:min(96vw, 980px); padding:14px 20px 12px; max-height:46vh; }
+    .hint{
+      display:block; font-size:12px;
+      bottom:calc(var(--dock-h, 40vh) + 14px + 14px + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* tablet in portrait: two columns of sliders + full-width extra controls */
+  @media (min-width:761px) and (max-width:1023px) and (orientation:portrait){
+    .dock{
+      grid-template-columns:1fr 1fr;
+      grid-template-areas:"left right" "mid mid";
+      width:96vw; max-height:52vh;
+    }
+    .side-controls.left{ grid-area:left; }
+    .side-controls.right{ grid-area:right; }
+    .mid-controls{
+      grid-area:mid; display:grid; grid-template-columns:repeat(3, 1fr);
+      gap:12px 18px; width:100%; align-items:start;
+      padding-top:12px; border-top:1px solid var(--line);
+    }
+    .mid-controls .ctrl{ width:auto; }
+    .mid-controls .action-btns{ grid-column:1 / -1; justify-content:center; }
+    .readouts{ width:184px; }
+  }
 </style>
 </head>
 <body>
@@ -641,16 +694,45 @@
   }
   updateCamera();
 
-  let dragging = false, lastPX=0, lastPY=0;
-  renderer.domElement.addEventListener('pointerdown', e=>{ dragging=true; lastPX=e.clientX; lastPY=e.clientY; });
-  window.addEventListener('pointerup', ()=> dragging=false);
+  // --- pointer handling: 1 finger / mouse = rotate, 2 fingers = pinch zoom ---
+  const ptrs = new Map();
+  let pinchDist = 0;
+  const hintEl = document.querySelector('.hint');
+  if (window.matchMedia('(pointer:coarse)').matches && hintEl){
+    hintEl.textContent = 'اسحب بإصبع لتدوير الرؤية • اقرص بإصبعين للتكبير والتصغير';
+  }
+  function twoPtrDist(){
+    const [a,b] = [...ptrs.values()];
+    return Math.hypot(a.x-b.x, a.y-b.y);
+  }
+  renderer.domElement.addEventListener('pointerdown', e=>{
+    ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (ptrs.size === 2) pinchDist = twoPtrDist();
+    if (hintEl) hintEl.style.opacity = 0;
+  });
+  function endPointer(e){
+    ptrs.delete(e.pointerId);
+    pinchDist = 0;
+  }
+  window.addEventListener('pointerup', endPointer);
+  window.addEventListener('pointercancel', endPointer);
   window.addEventListener('pointermove', e=>{
-    if(!dragging) return;
-    const dx = e.clientX-lastPX, dy = e.clientY-lastPY;
-    lastPX=e.clientX; lastPY=e.clientY;
-    camAzimuth -= dx*0.006;
-    camPolar = clamp(camPolar - dy*0.006, 0.35, 1.5);
-    updateCamera();
+    const p = ptrs.get(e.pointerId);
+    if(!p) return;
+    const dx = e.clientX-p.x, dy = e.clientY-p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (ptrs.size === 1){
+      camAzimuth -= dx*0.006;
+      camPolar = clamp(camPolar - dy*0.006, 0.35, 1.5);
+      updateCamera();
+    } else if (ptrs.size === 2){
+      const d = twoPtrDist();
+      if (pinchDist > 0 && d > 0){
+        camDist = clamp(camDist * (pinchDist / d), 6, 60);
+        updateCamera();
+      }
+      pinchDist = d;
+    }
   });
   renderer.domElement.addEventListener('wheel', e=>{
     e.preventDefault();
@@ -658,11 +740,37 @@
     updateCamera();
   }, { passive:false });
 
-  window.addEventListener('resize', ()=>{
-    camera.aspect = window.innerWidth/window.innerHeight;
+  // --- viewport: keep the whole scene in frame on tablets (portrait & landscape) ---
+  const BASE_FOV = 42, BASE_ASPECT = 1.5;
+  function applyViewport(){
+    const w = window.innerWidth, h = window.innerHeight;
+    const isTablet = Math.max(w,h) >= 900 && Math.min(w,h) >= 600;
+    const aspect = w/h;
+    camera.aspect = aspect;
+    if (isTablet && aspect < BASE_ASPECT){
+      // widen the vertical FOV so the horizontal coverage stays the same
+      const t = Math.tan(THREE.MathUtils.degToRad(BASE_FOV/2)) * BASE_ASPECT / aspect;
+      camera.fov = Math.min(80, THREE.MathUtils.radToDeg(2*Math.atan(t)));
+    } else {
+      camera.fov = BASE_FOV;
+    }
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+    renderer.setSize(w, h);
+  }
+  applyViewport();
+  window.addEventListener('resize', applyViewport);
+  window.addEventListener('orientationchange', ()=> setTimeout(applyViewport, 250));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', applyViewport);
+
+  // dock height -> CSS variable (so the readings panel & hint never overlap it)
+  const dockEl = document.querySelector('.dock');
+  function syncDockHeight(){
+    document.documentElement.style.setProperty('--dock-h', dockEl.offsetHeight + 'px');
+  }
+  syncDockHeight();
+  if (window.ResizeObserver) new ResizeObserver(syncDockHeight).observe(dockEl);
+  else window.addEventListener('resize', syncDockHeight);
 
   /* ============================================================
      AUDIO (procedural collision sound, no external files)
