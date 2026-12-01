@@ -124,6 +124,42 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
  #hud{min-width:0;top:8px;bottom:auto;right:8px;padding:5px 9px}#hud .row{font-size:10.5px;gap:10px;padding:1px 0}#hud .frozen-badge{font-size:10px;margin-top:3px;padding-top:3px}#hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ================= TABLETS (761px - 1199px) : compact panels ================= */
+@media(min-width:761px) and (max-width:1199px){
+ :root{--logo:64px}
+ #navbar{min-height:46px;padding:6px 14px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+ .nav-brand{font-size:.95rem}
+ .nav-links{gap:2px;flex-wrap:nowrap}.nav-links a{padding:6px 9px;font-size:.8rem;white-space:nowrap}
+ .theme-toggle{width:38px;height:38px;flex:none}
+ #breadcrumb{margin-top:4px;padding:3px 14px;font-size:11px}
+ #titleBlock .sub{display:none}#titleBlock h1{font-size:16px}
+ .credit{margin:2px 0 0;font-size:11.5px}
+ .tabs{padding:2px 12px 6px}.tabs button{padding:7px 18px;font-size:12.5px;min-height:36px}
+ .layout{gap:10px}
+ #panel .sub{font-size:11px;line-height:1.5;margin:0 0 6px}
+ .ctrl{margin-bottom:5px}
+ .ctrl label{font-size:11px;margin-bottom:1px}
+ input[type=range]{height:6px;margin:7px 0}
+ input[type=range]::-webkit-slider-thumb{width:20px;height:20px}
+ input[type=range]::-moz-range-thumb{width:20px;height:20px}
+ .check-wrapper{font-size:11px;margin:4px 0 2px}
+ .presets{margin-top:3px;gap:4px}.presets button{padding:6px 4px;font-size:10.5px;min-height:32px}
+ .btns{margin-top:6px;gap:6px}.btns button{padding:9px 6px;font-size:12px;min-height:38px}
+ .derived{margin-top:6px;padding-top:5px}.derived .row{font-size:11px;padding:1px 0}
+ #footer{font-size:10px;padding:2px 12px calc(2px + env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:901px) and (max-width:1199px){
+ #panel{flex:0 0 290px;padding:8px 11px}
+ #hud{min-width:230px;padding:6px 11px}#hud .row{font-size:11px;padding:1px 0}
+}
+@media(min-width:761px) and (max-width:900px){
+ #siteHeader{flex-direction:row;gap:14px;padding:6px 14px 2px}
+ .stage-wrap{height:56vh;min-height:360px}
+ #panel{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-content:start;padding:10px 14px}
+ #panel > .sub,#panel > .btns,#panel > .derived,#panel > .check-wrapper{grid-column:1 / -1}
+ #hint{display:block}
+}
 </style>
 </head>
 <body>
@@ -435,6 +471,14 @@ controls.dampingFactor = 0.07;
 controls.minDistance = 2.5;
 controls.maxDistance = 22;
 controls.maxPolarAngle = Math.PI * 0.92;
+
+// touch hint (OrbitControls already supports 1-finger rotate / 2-finger pinch zoom)
+const hintEl = document.getElementById('hint');
+if (hintEl) {
+  hintEl.style.transition = 'opacity .4s';
+  if (window.matchMedia('(pointer:coarse)').matches) hintEl.textContent = 'اسحب بإصبع للدوران • اقرص بإصبعين للتقريب';
+  controls.addEventListener('start', () => { hintEl.style.opacity = 0; });
+}
 
 /* =========================================================
    3) الإضاءة
@@ -1245,10 +1289,19 @@ function animate() {
 function fitStage() {
   const w = container.clientWidth, h = container.clientHeight;
   if (w < 10 || h < 10) return;
-  camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+  // keep the whole scene in frame on tablets (portrait & landscape)
+  const aspect = w / h;
+  const tabletish = Math.max(innerWidth, innerHeight) >= 900 && Math.min(innerWidth, innerHeight) >= 600;
+  camera.aspect = aspect;
+  if (tabletish && aspect < 1.5) {
+    const t = Math.tan(THREE.MathUtils.degToRad(45 / 2)) * 1.5 / aspect;
+    camera.fov = Math.min(80, THREE.MathUtils.radToDeg(2 * Math.atan(t)));
+  } else camera.fov = 45;
+  camera.updateProjectionMatrix(); renderer.setSize(w, h);
 }
 new ResizeObserver(fitStage).observe(container);
 window.addEventListener('resize', fitStage);
+window.addEventListener('orientationchange', () => setTimeout(fitStage, 250));
 
 params.L         = parseFloat(document.getElementById('s_L').value);
 params.M         = parseFloat(document.getElementById('s_M').value);
