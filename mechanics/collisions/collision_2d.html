@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
 <title>محاكاة تصادم كرتين — بعدان</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
@@ -105,6 +107,60 @@
   .checkrow input { accent-color:#7db8ff; }
 
   #hint { position:absolute; bottom: 16px; right: 16px; font-size: 11px; color:#5f6879; background: rgba(10,14,26,0.6); padding: 6px 10px; border-radius: 8px; border:1px solid rgba(255,255,255,0.06); }
+
+  /* ===== ملاءمة الأجهزة اللوحية واللمس ===== */
+  html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+  body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+  #scene canvas { display: block; touch-action: none; }
+  #panel, #statsPanel, #topBar, #topTitle, #hint { -webkit-user-select: none; user-select: none; }
+  .tabletOnly { display: none; }
+
+  @media (max-width: 1100px), (pointer: coarse) and (max-width: 1400px) {
+    .tabletOnly { display: block; }
+    #topBar { top: max(10px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); gap: 8px; }
+    #topBar button { flex: 0 0 auto; min-height: 44px; padding: 10px 16px; font-size: 14px; white-space: nowrap; }
+    #topBar .push { margin-inline-start: auto; }
+    #topBar button.active { background: rgba(77,166,255,0.28); border-color: rgba(77,166,255,0.65); }
+
+    #topTitle { top: calc(max(10px, env(safe-area-inset-top)) + 52px); width: calc(100% - 24px); }
+    #topTitle h1 { font-size: 17px; }
+    #topTitle .credit { font-size: 12px; }
+
+    #panel, #statsPanel {
+      top: calc(max(10px, env(safe-area-inset-top)) + 100px);
+      width: min(350px, 46vw);
+      max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px);
+      padding: 16px; z-index: 4;
+      transition: transform .25s ease, opacity .25s ease, visibility .25s;
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    }
+    #panel { right: max(12px, env(safe-area-inset-right)); }
+    #statsPanel { left: max(12px, env(safe-area-inset-left)); }
+    #panel.closed { transform: translateX(115%); opacity: 0; visibility: hidden; pointer-events: none; }
+    #statsPanel.closed { transform: translateX(-115%); opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .panel-logo { width: 84px; height: 84px; margin-bottom: 8px; }
+    #panel .sub { font-size: 12px; }
+    .ball-block h3 { font-size: 14px; }
+    .row { margin: 10px 0; }
+    .row label { font-size: 13px; }
+    .row .val { font-size: 13px; width: 56px; }
+    .section-title { font-size: 13px; }
+    .btns button, #multiToggle { min-height: 46px; font-size: 14px; }
+    .checkrow { font-size: 13px; gap: 10px; }
+    .checkrow input { width: 22px; height: 22px; }
+    #stats { font-size: 13px; }
+    .legend { font-size: 12px; }
+
+    .row input[type=range] { -webkit-appearance: none; appearance: none; height: 34px; margin: 0; background: transparent; touch-action: pan-y; }
+    input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgba(125,184,255,0.28); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #7db8ff; border: 3px solid #0a0f22; box-shadow: 0 0 0 1px rgba(125,184,255,0.6); }
+    input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(125,184,255,0.28); }
+    input[type=range]::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; background: #7db8ff; border: 3px solid #0a0f22; }
+
+    #hint { left: 50%; right: auto; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); font-size: 12px; white-space: nowrap; }
+  }
+  @media (max-width: 640px) { #panel, #statsPanel { width: calc(100vw - 24px); } }
 </style>
 </head>
 <body>
@@ -117,8 +173,10 @@
 </div>
 
 <div id="topBar">
+  <button id="togglePanelBtn" class="tabletOnly active">⚙ التحكم</button>
   <button id="homeBtn">🏠 الصفحة الرئيسية</button>
   <button id="collisionsBtn">↩ التصادمات</button>
+  <button id="toggleStatsBtn" class="tabletOnly push">📊 القراءات</button>
 </div>
 
 <div id="panel">
@@ -291,10 +349,20 @@ window.addEventListener('mousemove', e => {
   lastX = e.clientX; lastY = e.clientY;
   updateCamera();
 });
-renderer.domElement.addEventListener('wheel', e => { camDist = Math.min(Math.max(camDist + e.deltaY * 0.02, 8), 50); updateCamera(); }, { passive: true });
-let lastTouch = null;
-renderer.domElement.addEventListener('touchstart', e => { lastTouch = e.touches[0]; });
+renderer.domElement.addEventListener('wheel', e => { camDist = Math.min(Math.max(camDist + e.deltaY * 0.02, 8), 90); updateCamera(); }, { passive: true });
+let lastTouch = null, pinchDist = 0;
+const touchDist = ts => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY);
+renderer.domElement.addEventListener('touchstart', e => {
+  lastTouch = e.touches[0];
+  pinchDist = e.touches.length === 2 ? touchDist(e.touches) : 0;
+}, { passive: true });
 renderer.domElement.addEventListener('touchmove', e => {
+  if (e.touches.length === 2) { // قرص بإصبعين للتكبير والتصغير
+    const d = touchDist(e.touches);
+    if (pinchDist) { camDist = Math.min(Math.max(camDist * pinchDist / d, 8), 90); updateCamera(); }
+    pinchDist = d; lastTouch = null;
+    return;
+  }
   const t = e.touches[0];
   if (lastTouch) {
     camTheta -= (t.clientX - lastTouch.clientX) * 0.006;
@@ -303,6 +371,9 @@ renderer.domElement.addEventListener('touchmove', e => {
   }
   lastTouch = t;
 }, { passive: true });
+const endTouch = e => { pinchDist = 0; lastTouch = e.touches.length === 1 ? e.touches[0] : null; };
+renderer.domElement.addEventListener('touchend', endTouch, { passive: true });
+renderer.domElement.addEventListener('touchcancel', endTouch, { passive: true });
 
 // ================= الكرات =================
 function radiusFromMass(m) { return 0.295 * Math.cbrt(m); }
@@ -698,11 +769,48 @@ function updateFlashes() {
 }
 updateFlashes();
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth/window.innerHeight;
+// ================= ملاءمة الأجهزة اللوحية =================
+const tabletMQ = window.matchMedia('(max-width: 1100px), (pointer: coarse) and (max-width: 1400px)');
+const panelEl = document.getElementById('panel'), statsEl = document.getElementById('statsPanel');
+const panelBtn = document.getElementById('togglePanelBtn'), statsBtn = document.getElementById('toggleStatsBtn');
+
+// يضبط حجم العرض وموضع الكاميرا بحيث تبقى الحلبة كاملة ظاهرة في المساحة غير المغطاة باللوحات
+function layoutView() {
+  const W = window.innerWidth, H = window.innerHeight;
+  renderer.setSize(W, H);
+  camera.aspect = W / H;
+  if (tabletMQ.matches) {
+    const w = el => el.classList.contains('closed') ? 0 : el.offsetWidth + 12;
+    const pw = w(panelEl), sw = w(statsEl);
+    const freeW = Math.max(W - pw - sw, 200);
+    camera.setViewOffset(W, H, (pw - sw) / 2, 0, W, H);
+    camDist = Math.min(Math.max(26, 29 / (freeW / H)), 90);
+    scene.fog.near = camDist + 4; scene.fog.far = camDist + 49;
+    updateCamera();
+  } else {
+    camera.clearViewOffset();
+  }
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
+}
+function setDrawer(el, btn, open) { el.classList.toggle('closed', !open); btn.classList.toggle('active', open); }
+function toggleDrawer(el, btn, otherEl, otherBtn) {
+  const open = el.classList.contains('closed');
+  if (open && window.innerWidth < 900) setDrawer(otherEl, otherBtn, false); // شاشة ضيقة: لوحة واحدة فقط
+  setDrawer(el, btn, open);
+  layoutView();
+}
+panelBtn.addEventListener('click', () => toggleDrawer(panelEl, panelBtn, statsEl, statsBtn));
+statsBtn.addEventListener('click', () => toggleDrawer(statsEl, statsBtn, panelEl, panelBtn));
+setDrawer(panelEl, panelBtn, true);
+setDrawer(statsEl, statsBtn, false);
+
+if (window.matchMedia('(pointer: coarse)').matches) {
+  document.getElementById('hint').textContent = 'اسحب بإصبع للتدوير · اقرص بإصبعين للتكبير';
+}
+window.addEventListener('resize', layoutView);
+window.addEventListener('orientationchange', () => setTimeout(layoutView, 250));
+tabletMQ.addEventListener && tabletMQ.addEventListener('change', layoutView);
+layoutView();
 </script>
 </body>
 </html>
