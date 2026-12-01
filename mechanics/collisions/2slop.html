@@ -279,9 +279,202 @@
     }
     .readouts{ width:156px; }
   }
+
+/* =====================================================================
+   SHARED INTERFACE KIT  (same system as ball_wall_ball.html)
+   ===================================================================== */
+:root{
+  --k-bg:#0b0e14; --k-panel-bg:rgba(18,22,32,.92); --k-panel-border:rgba(255,255,255,.10);
+  --k-accent:#5b8cff; --k-accent2:#ffb545; --k-text:#eef1f7; --k-muted:#9aa3b5;
+  --k-nav-bg:rgba(28,37,65,.92); --k-sub:#3a506b; --k-orange:#f77f00;
+  --k-soft:rgba(255,255,255,.08); --k-field:rgba(128,128,128,.14); --k-track:rgba(128,128,128,.30);
+  --k-thumb-border:#0d1526; --k-btn-text:#1a1005;
+  
+}
+html.light-mode, body.light-mode{
+  --k-bg:#dbe6f5; --k-panel-bg:rgba(255,255,255,.94); --k-panel-border:rgba(0,0,0,.12);
+  --k-accent:#2563eb; --k-accent2:#c2410c; --k-text:#0f172a; --k-muted:#475569;
+  --k-nav-bg:rgba(255,255,255,.92); --k-sub:#e8eef5; --k-soft:rgba(0,0,0,.08);
+  --k-thumb-border:#ffffff; --k-btn-text:#ffffff;
+}
+
+html.light-mode body, body.light-mode{ background:var(--k-bg); }
+canvas{ touch-action:none; }
+#kNavbar{
+  position:fixed; top:0; left:0; right:0; z-index:100; height:56px;
+  display:flex; justify-content:space-between; align-items:center; padding:12px 24px;
+  background:var(--k-nav-bg); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--k-soft); font-family:'Segoe UI',system-ui,-apple-system,Tahoma,Arial,sans-serif; color:var(--k-text);
+}
+.k-brand{ font-size:1.05rem; font-weight:bold; color:var(--k-orange); display:flex; align-items:center; gap:8px; }
+.light-mode .k-brand{ color:#c2410c; }
+.k-links{ display:flex; gap:6px; flex-wrap:wrap; }
+.k-links a{ color:var(--k-text); text-decoration:none; padding:8px 14px; border-radius:8px; font-size:.88rem; transition:background .2s,color .2s; }
+.k-links a:hover{ background:var(--k-orange); color:#000; }
+#themeToggle{
+  background:transparent; border:1px solid var(--k-soft); color:var(--k-text); font-size:1.1rem;
+  width:36px; height:36px; min-height:0; padding:0; flex:none; border-radius:50%; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; font-family:inherit;
+}
+#themeToggle:hover{ transform:rotate(20deg); background:var(--k-sub); border-color:var(--k-soft); filter:none; }
+
+#kBreadcrumb{
+  position:fixed; top:70px; left:50%; transform:translateX(-50%); z-index:40;
+  display:flex; align-items:center; gap:8px; padding:8px 18px; white-space:nowrap;
+  background:var(--k-panel-bg); border:1px solid var(--k-panel-border); border-radius:10px;
+  font-size:12px; color:var(--k-muted); backdrop-filter:blur(8px); font-family:'Segoe UI',system-ui,Tahoma,Arial,sans-serif;
+}
+#kBreadcrumb a{ color:var(--k-accent); text-decoration:none; }
+#kBreadcrumb .sep{ opacity:.5; }
+#kBreadcrumb .cur{ color:var(--k-text); font-weight:600; }
+
+#kHeader{ position:fixed; top:105px; left:0; right:0; height:60px; padding:8px 20px 0; text-align:center; z-index:25; pointer-events:none; font-family:'Segoe UI',system-ui,Tahoma,Arial,sans-serif; }
+#kTitle{ max-width:900px; margin:0 auto; text-align:center; }
+#kTitle h1{ margin:0; font-size:18px; line-height:1.4; color:var(--k-accent2); text-shadow:0 2px 8px rgba(0,0,0,.15); font-weight:700; }
+#kTitle .k-credit{ font-size:11px; color:var(--k-muted); margin-top:3px; }
+
+#kFooter{
+  position:fixed; bottom:0; left:0; right:0; padding:8px 20px; text-align:center; font-size:11px; color:var(--k-muted);
+  background:linear-gradient(0deg, var(--k-panel-bg) 0%, transparent 100%); pointer-events:none; z-index:20;
+  font-family:'Segoe UI',system-ui,Tahoma,Arial,sans-serif;
+}
+#kFooter strong{ color:var(--k-accent2); }
+#kHint{
+  position:fixed; bottom:44px; left:50%; transform:translateX(-50%); color:var(--k-muted); font-size:12px;
+  background:var(--k-panel-bg); padding:6px 14px; border-radius:20px; pointer-events:none; z-index:5; white-space:nowrap;
+  border:1px solid var(--k-panel-border); transition:opacity .4s; font-family:'Segoe UI',system-ui,Tahoma,Arial,sans-serif;
+}
+
+
+@media (min-width:1200px){
+  #kTitle{ max-width:calc(100vw - 2*var(--k-side)); }
+  #kBreadcrumb{ max-width:calc(100vw - 2*var(--k-side)); overflow:hidden; text-overflow:ellipsis; }
+}
+@media (min-width:761px) and (max-width:1199px){
+  #kNavbar{ padding:8px 12px; height:52px; }
+  .k-brand{ font-size:.95rem; gap:6px; }
+  .k-links{ gap:2px; flex-wrap:nowrap; }
+  .k-links a{ padding:6px 8px; font-size:.8rem; white-space:nowrap; }
+  #themeToggle{ width:38px; height:38px; }
+  #kBreadcrumb{ top:58px; padding:5px 14px; font-size:11px; max-width:calc(100vw - 24px); }
+  #kHeader{ top:96px; height:44px; padding:4px 12px 0; }
+  #kTitle h1{ font-size:15px; }
+  #kTitle .k-credit{ font-size:10px; margin-top:1px; }
+  #kHint{ bottom:40px; font-size:11.5px; padding:5px 12px; }
+  #kFooter{ font-size:10px; padding:5px 12px; }
+}
+@media (max-width:760px){
+  .k-links{ display:none; }
+  #kNavbar{ height:48px; padding:6px 12px; }
+  #kBreadcrumb{ display:none; }
+  #kHeader{ top:52px; height:auto; padding:4px 8px 0; }
+  #kTitle h1{ font-size:13px; }
+  #kTitle .k-credit{ display:none; }
+  #kHint{ display:none; }
+  #kFooter{ font-size:9.5px; padding:5px 10px; }
+}
+
+/* ---- page: hide the old top chrome (replaced by the shared one); panels untouched ---- */
+.brand,.nav-buttons,.credit,.hint{ display:none !important; }
+:root{ --k-side:270px; }
+@media (min-width:761px) and (max-width:1199px){
+  .readouts{ top:146px; max-height:calc(100vh - 146px - var(--dock-h, 34vh) - 42px); max-height:calc(100dvh - 146px - var(--dock-h, 34vh) - 42px); }
+}
+@media (min-width:1200px){
+  .readouts{ max-height:calc(100vh - 96px - var(--dock-h, 0px) - 46px); max-height:calc(100dvh - 96px - var(--dock-h, 0px) - 46px); }
+}
+.dock{ bottom:calc(30px + env(safe-area-inset-bottom)); }
+@media (max-width:760px){ .readouts{ top:112px; } }
+/* light mode: same palette, panels keep their own layout */
+html.light-mode, body.light-mode{ --bg-0:var(--k-bg); --bg-1:var(--k-bg); --panel:var(--k-panel-bg); --panel-border:var(--k-panel-border);
+  --line:var(--k-panel-border); --text-0:var(--k-text); --text-1:var(--k-muted); }
+.light-mode input[type=range]{ background:var(--k-track); }
+.light-mode input[type=range]::-webkit-slider-thumb{ border-color:var(--k-thumb-border); }
+.light-mode input[type=range]::-moz-range-thumb{ border-color:var(--k-thumb-border); }
+.light-mode #resetBtn{ background:var(--k-field) !important; }
+.light-mode .readouts, .light-mode .dock{ box-shadow:0 8px 32px rgba(0,0,0,.12); }
+
 </style>
+<script>
+/* ===== shared interface kit: dark/light theme + touch hint ===== */
+(function(){
+  var KEY='theme', LIGHT_BG=0xdbe6f5, LIGHT_FLOOR=0xc8d3e0;
+  var isLight=false; try{ isLight = localStorage.getItem(KEY)==='light'; }catch(e){}
+  var de=document.documentElement; if(isLight) de.classList.add('light-mode');
+  var reg=null, dark=null;
+  function applyScene(){
+    if(!reg || !reg.scene) return;
+    var sc=reg.scene;
+    if(!dark){
+      dark={ bg:(sc.background && sc.background.getHex)?sc.background.getHex():0x0b0e14,
+             floor:(reg.floor && reg.floor.material && reg.floor.material.color)?reg.floor.material.color.getHex():null };
+    }
+    var bg = isLight ? LIGHT_BG : dark.bg;
+    if(reg.baseBg) reg.baseBg.setHex(bg);
+    if(reg.refresh){ reg.refresh(); }
+    else{
+      if(sc.background && sc.background.setHex) sc.background.setHex(bg);
+      if(sc.fog && sc.fog.color) sc.fog.color.setHex(bg);
+    }
+    if(dark.floor!==null) reg.floor.material.color.setHex(isLight ? LIGHT_FLOOR : dark.floor);
+  }
+  window.__registerTheme=function(o){ reg=o; applyScene(); };
+  window.kLogoErr=function(img){
+    if(!img.dataset.t){ img.dataset.t='1'; img.src='logo.png'; }
+    else{ img.style.display='none'; var f=document.getElementById('kLogoFallback'); if(f) f.style.display='flex'; }
+  };
+  document.addEventListener('DOMContentLoaded',function(){
+    if(isLight) document.body.classList.add('light-mode');
+    var t=document.getElementById('themeToggle');
+    if(t){
+      t.textContent = isLight ? '☀️' : '🌙';
+      t.addEventListener('click',function(){
+        isLight=!isLight;
+        de.classList.toggle('light-mode',isLight); document.body.classList.toggle('light-mode',isLight);
+        t.textContent = isLight ? '☀️' : '🌙';
+        try{ localStorage.setItem(KEY,isLight?'light':'dark'); }catch(e){}
+        applyScene();
+      });
+    }
+    var h=document.getElementById('kHint');
+    if(h){
+      if(window.matchMedia && window.matchMedia('(pointer:coarse)').matches)
+        h.textContent='☝️ اسحب بإصبع للتدوير • 🤏 اقرص بإصبعين للتقريب';
+      var hide=function(e){ if(e.target && e.target.tagName==='CANVAS') h.style.opacity=0; };
+      window.addEventListener('pointerdown',hide,true);
+      window.addEventListener('touchstart',hide,{capture:true,passive:true});
+    }
+  });
+})();
+</script>
 </head>
 <body>
+<nav id="kNavbar">
+  <div class="k-brand">⚛️ <span>فيزياء ماجد شلالدة</span></div>
+  <div class="k-links">
+    <a href="../../index.html#mechanics">⚙️ الميكانيكا</a>
+    <a href="../../index.html#electricity">⚡ الكهرباء</a>
+    <a href="../../index.html#magnetism">🧲 المغناطيسية</a>
+    <a href="../../index.html#modern">🔬 الحديثة</a>
+  </div>
+  <button class="k-theme" id="themeToggle" type="button" aria-label="تبديل الوضع الليلي/النهاري" title="تبديل الوضع">🌙</button>
+</nav>
+
+<div id="kBreadcrumb">
+  <a href="../../index.html">🏠 الرئيسية</a><span class="sep">›</span>
+  <a href="../../index.html#mechanics">⚙️ الميكانيكا</a><span class="sep">›</span>
+  <a href="collisions.html">🎯 التصادمات</a><span class="sep">›</span>
+  <span class="cur">🎬 تصادم كرتين (مزلقان)</span>
+</div>
+
+<div id="kHeader"><div id="kTitle">
+  <h1>تصادم كرتين على مزلقين متقابلين</h1>
+  <div class="k-credit">إعداد وتطوير: الأستاذ ماجد شلالده &nbsp;|&nbsp; 0599870176</div>
+</div></div>
+
+<div id="kFooter">© 2025 المنصة التفاعلية للمحاكاة الفيزيائية — إعداد <strong>الأستاذ ماجد شلالدة</strong> — 📱 0599870176</div>
+<div id="kHint">🖱️ اسحب للتدوير • 🖲️ عجلة الماوس للتقريب</div>
+
 
 <div id="scene-holder"></div>
 
@@ -788,6 +981,7 @@
     scene.background = c;
     if (scene.fog) scene.fog.color = c;
   }
+  window.__registerTheme && window.__registerTheme({scene, floor, grid:gridHelper, baseBg:BASE_BG_COLOR, refresh:()=>applyBackgroundDarkness(parseFloat(bgDarkRange.value)||0)});
 
   function syncLabels(){
     el('m1val').textContent = params.m1.toFixed(1)+' kg';
