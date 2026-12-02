@@ -277,6 +277,10 @@ canvas{ touch-action:none; }
   #topBar{ top:88px; }
   #panel, #statsPanel{ top:140px; max-height:calc(100vh - 156px); max-height:calc(100dvh - 156px); }
 }
+/* ---- iOS Safari fix: nothing may extend the page width (it zooms the whole page out to fit it) ---- */
+html, body{ position:fixed; inset:0; width:100%; height:100%; overflow:hidden; }
+body{ contain:paint; }
+#panel.closed, #statsPanel.closed{ transform:translateX(0) scale(.97) !important; opacity:0; visibility:hidden; pointer-events:none; }
 /* light mode: same palette, panels keep their own layout */
 .light-mode #panel, .light-mode #statsPanel{ background:var(--k-panel-bg); border-color:var(--k-panel-border); color:var(--k-text); box-shadow:0 10px 40px rgba(0,0,0,.12); }
 .light-mode #panel h1{ color:var(--k-accent); }
