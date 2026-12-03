@@ -499,11 +499,11 @@
 
   <div class="charts-grid">
     <div class="chart-card">
-      <h3>السرعة الانسياقية v_d مقابل الطول L</h3>
+      <h3 id="ttl-vd">السرعة الانسياقية v_d مقابل الطول L</h3>
       <canvas class="chart" id="chart-vd"></canvas>
     </div>
     <div class="chart-card">
-      <h3>كثافة التيار J مقابل الطول L</h3>
+      <h3 id="ttl-j">كثافة التيار J مقابل الطول L</h3>
       <canvas class="chart" id="chart-j"></canvas>
     </div>
   </div>
@@ -825,8 +825,8 @@ function activateExp(n) {
   els.hint.textContent = expHints[n];
   const notes = {
     1: '🔒 الحجم V = A·L ثابت. V₀ قابل للتغيير ← I = V₀/R يتغير تلقائياً.',
-    2: '🔒 L ثابت. V₀ و A قابلان للتغيير ← I = V₀/R.',
-    3: '🔓 الأبعاد ثابتة (L و A). V₀ قابل للتغيير ← I = V₀/R.'
+    2: '🔒 L ثابت. V₀ و A قابلان للتغيير ← I = V₀/R. الرسمان: v_d و J مقابل فرق الجهد V₀.',
+    3: '🔓 الأبعاد ثابتة (L و A). V₀ قابل للتغيير ← I = V₀/R. الرسمان: v_d و J مقابل فرق الجهد V₀.'
   };
   els.modeNote.textContent = notes[n];
 }
@@ -976,11 +976,12 @@ function drawChart(canvas, xData, yData, currentX, currentY, color, xLabel, yLab
 }
 
 function drawCharts() {
-  const Lmin = 4, Lmax = 40, N = 60;
-  const Larr = [], vdArr = [], JArr = [];
+  const N = 60, xs = [], vdArr = [], JArr = [];
   const n = state.n28 * 1e28;
+  const byL = state.exp === 1;            // L متغيّر ← المحور الأفقي L ، وإلا (L ثابت) ← المحور الأفقي V₀
 
-  if (state.exp === 1) {
+  if (byL) {
+    const Lmin = 4, Lmax = 40;
     const Vconst = state.A_mm2 * state.L_cm;
     for (let i = 0; i < N; i++) {
       const L = Lmin + (Lmax - Lmin) * i / (N-1);
@@ -989,37 +990,32 @@ function drawCharts() {
       const L_m = L * CM_TO_M;
       const R = RHO * L_m / A_m2;
       const I = state.V0 / R;
-      Larr.push(L);
+      xs.push(L);
       vdArr.push(I / (n * E_CHARGE * A_m2));
       JArr.push(I / A_m2);
-    }
-  } else if (state.exp === 2) {
-    const A_m2 = state.A_mm2 * MM2_TO_M2;
-    const L_m = state.L_cm * CM_TO_M;
-    const R = RHO * L_m / A_m2;
-    const I = state.V0 / R;
-    const vdVal = I / (n * E_CHARGE * A_m2);
-    const JVal = I / A_m2;
-    for (let i = 0; i < N; i++) {
-      Larr.push(Lmin + (Lmax - Lmin) * i / (N-1));
-      vdArr.push(vdVal); JArr.push(JVal);
     }
   } else {
     const A_m2 = state.A_mm2 * MM2_TO_M2;
     const L_m = state.L_cm * CM_TO_M;
     const R = RHO * L_m / A_m2;
-    const I = state.V0 / R;
-    const vdVal = I / (n * E_CHARGE * A_m2);
-    const JVal = I / A_m2;
+    const Vmin = 0.1, Vmax = 10;          // نفس مدى منزلق V₀
     for (let i = 0; i < N; i++) {
-      Larr.push(Lmin + (Lmax - Lmin) * i / (N-1));
-      vdArr.push(vdVal); JArr.push(JVal);
+      const V = Vmin + (Vmax - Vmin) * i / (N-1);
+      const I = V / R;
+      xs.push(V);
+      vdArr.push(I / (n * E_CHARGE * A_m2));
+      JArr.push(I / A_m2);
     }
   }
 
+  document.getElementById('ttl-vd').textContent = byL ? 'السرعة الانسياقية v_d مقابل الطول L' : 'السرعة الانسياقية v_d مقابل فرق الجهد V₀';
+  document.getElementById('ttl-j').textContent  = byL ? 'كثافة التيار J مقابل الطول L' : 'كثافة التيار J مقابل فرق الجهد V₀';
+
   const p = computePhysics();
-  drawChart(document.getElementById('chart-vd'), Larr, vdArr, state.L_cm, p.vd, '#00b4d8', 'L (cm)', 'v_d (m/s)');
-  drawChart(document.getElementById('chart-j'), Larr, JArr, state.L_cm, p.J, '#ef476f', 'L (cm)', 'J (A/m²)');
+  const curX = byL ? state.L_cm : state.V0;
+  const xLab = byL ? 'L (cm)' : 'V₀ (V)';
+  drawChart(document.getElementById('chart-vd'), xs, vdArr, curX, p.vd, '#00b4d8', xLab, 'v_d (m/s)');
+  drawChart(document.getElementById('chart-j'), xs, JArr, curX, p.J, '#ef476f', xLab, 'J (A/m²)');
 }
 
 function drawVolumeSketch() {
