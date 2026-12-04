@@ -537,7 +537,8 @@ function solveCircuit() {
             for (let j = 0; j < size; j++) sum += M[i][j] * x[j];
             resid = Math.max(resid, Math.abs(sum));
         }
-        if (resid > 1e-6) { conflict = true; x = new Array(size).fill(0); }
+        const scale = Math.max(1, ...rhs.map(Math.abs));
+        if (resid > 1e-4 * scale) { conflict = true; x = new Array(size).fill(0); }
     }
 
     const V = new Array(totalNodes).fill(0);
