@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خطوط المجال الكهربائي لشحنة نقطية | الأستاذ ماجد شلالدة</title>
+<style>
+  :root{
+    --bg-color:#0b1329; --bg-secondary:#0f1a35;
+    --main-card-bg:#1c2541; --sub-card-bg:#3a506b;
+    --text-color:#ffffff; --text-muted:#c0c8d8;
+    --accent-cyan:#00b4d8; --accent-green:#06d6a0;
+    --accent-gold:#ffd166; --accent-purple:#b185ff;
+    --accent-red:#ef476f; --accent-orange:#f77f00;
+    --border-soft:rgba(255,255,255,0.08);
+    --shadow-soft:0 10px 30px rgba(0,0,0,0.3);
+    --radius-sm:8px; --radius-md:12px; --radius-lg:16px;
+    --transition-fast:0.2s ease; --transition-normal:0.3s ease;
+
+    --panel-bg: rgba(18,22,32,0.82);
+    --panel-border: rgba(255,255,255,0.08);
+    --accent: #5b8cff; --accent2: #ffb545;
+    --text: #eef1f7; --muted: #9aa3b5;
+    --danger: #ff5d5d; --good: #38d996;
+
+    --panel-width: 300px;
+    --panel-right: 16px;
+
+    --scene-bg: #0b0e14;
+    --viewer-bg: #000000;
+  }
+
+  body.light-mode{
+    --bg-color:#f0f4f8; --bg-secondary:#e2e8f0;
+    --main-card-bg:#ffffff; --sub-card-bg:#e8eef5;
+    --text-color:#1a202c; --text-muted:#4a5568;
+    --border-soft:rgba(0,0,0,0.08);
+    --shadow-soft:0 10px 30px rgba(0,0,0,0.08);
+
+    --panel-bg: rgba(255,255,255,0.94);
+    --panel-border: rgba(0,0,0,0.12);
+    --accent: #2563eb; --accent2: #c2410c;
+    --text: #0f172a; --muted: #475569;
+    --danger: #dc2626; --good: #059669;
+
+    --scene-bg: #dbe6f5;
+    --viewer-bg: #c5d4e8;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;width:100%;height:100%;
+    overflow:hidden;background:var(--scene-bg);
+    font-family:"Tahoma","Segoe UI",Arial,sans-serif;
+    color:var(--text);
+    transition:background .3s,color .3s;
+  }
+
+  #canvasHost{position:fixed;inset:0;z-index:1;}
+  #canvasHost canvas{display:block;width:100%;height:100%;cursor:grab;}
+  #canvasHost canvas:active{cursor:grabbing;}
+
+  #navbar{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:12px 24px;
+    background:rgba(28,37,65,0.92);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border-soft);
+    height:56px;
+    font-family:'Segoe UI',system-ui,-apple-system,Tahoma,Arial,sans-serif;
+  }
+  body.light-mode #navbar{background:rgba(255,255,255,0.92);}
+  .nav-brand{
+    font-size:1.05rem;font-weight:bold;
+    color:var(--accent-orange);
+    display:flex;align-items:center;gap:8px;
+  }
+  .nav-links{display:flex;gap:6px;flex-wrap:wrap;}
+  .nav-links a{
+    color:var(--text-color);text-decoration:none;
+    padding:8px 14px;border-radius:var(--radius-sm);
+    font-size:0.88rem;
+    transition:background .2s,color .2s;
+  }
+  .nav-links a:hover{background:var(--accent-orange);color:#000;}
+  .theme-toggle{
+    background:transparent;border:1px solid var(--border-soft);
+    color:var(--text-color);font-size:1.1rem;
+    width:36px;height:36px;border-radius:50%;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .2s,background .2s;
+  }
+  .theme-toggle:hover{transform:rotate(20deg);background:var(--sub-card-bg);}
+
+  #breadcrumb{
+    position:fixed;top:70px;left:50%;transform:translateX(-50%);
+    z-index:40;
+    display:flex;align-items:center;gap:8px;
+    padding:8px 18px;
+    background:var(--panel-bg);
+    border:1px solid var(--panel-border);border-radius:10px;
+    font-size:12px;color:var(--muted);
+    font-family:'Segoe UI',system-ui,sans-serif;
+    backdrop-filter:blur(8px);
+    transition:background .3s,border-color .3s,color .3s;
+    max-width:calc(100vw - 20px);
+    flex-wrap:wrap;
+  }
+  #breadcrumb a{color:var(--accent);text-decoration:none;transition:color .2s;}
+  #breadcrumb a:hover{color:var(--accent2);}
+  #breadcrumb .sep{opacity:0.5;}
+  #breadcrumb .cur{color:var(--text);font-weight:600;}
+
+  #siteHeader{
+    position:fixed;top:105px;left:0;right:0;
+    height:70px;
+    padding:10px 380px 0;
+    text-align:center;
+    z-index:25;pointer-events:none;
+  }
+  #titleBlock{max-width:900px;margin:0 auto;text-align:center;pointer-events:none;}
+  #titleBlock h1{
+    margin:0;font-size:19px;line-height:1.45;
+    color:var(--accent2);letter-spacing:.2px;
+    text-shadow:0 2px 8px rgba(0,0,0,.15);
+    transition:color .3s;
+  }
+  #titleBlock .credit{
+    font-size:11.5px;color:var(--muted);
+    margin-top:4px;white-space:nowrap;
+    transition:color .3s;
+  }
+
+  #logoWrap{
+    position:fixed;top:190px;
+    right:var(--panel-right);
+    width:var(--panel-width);
+    height:200px;
+    display:flex;justify-content:center;align-items:center;
+    z-index:30;pointer-events:none;
+  }
+  #logoWrap img{
+    width:180px;height:180px;border-radius:50%;
+    background:#fff;object-fit:cover;
+    box-shadow:0 6px 30px rgba(0,0,0,.5),0 0 0 4px rgba(255,255,255,.08);
+    border:3px solid rgba(255,255,255,.2);
+    transition:box-shadow .3s,border-color .3s,transform .3s;
+  }
+  #logoWrap img:hover{transform:scale(1.03);}
+  body.light-mode #logoWrap img{
+    box-shadow:0 6px 30px rgba(0,0,0,.2),0 0 0 4px rgba(0,0,0,.05);
+    border-color:rgba(0,0,0,.1);
+  }
+  #logoFallback{
+    display:none;width:180px;height:180px;border-radius:50%;
+    background:linear-gradient(135deg,#f77f00,#00b4d8);
+    align-items:center;justify-content:center;font-size:5.5rem;
+    box-shadow:0 6px 30px rgba(0,0,0,.5),0 0 0 4px rgba(255,255,255,.08);
+    border:3px solid rgba(255,255,255,.2);color:#fff;
+  }
+
+  #hint{
+    position:fixed;bottom:44px;left:50%;transform:translateX(-50%);
+    color:var(--muted);font-size:12px;
+    background:var(--panel-bg);padding:6px 14px;border-radius:20px;
+    pointer-events:none;z-index:5;
+    border:1px solid var(--panel-border);
+    transition:background .3s,border-color .3s,color .3s;
+  }
+
+  #panel{
+    position:fixed;top:400px;
+    right:var(--panel-right);
+    width:var(--panel-width);
+    bottom:36px;
+    overflow:hidden;
+    background:var(--panel-bg);
+    border:1px solid var(--panel-border);
+    border-radius:16px;
+    padding:14px 16px;
+    color:var(--text);backdrop-filter:blur(10px);
+    z-index:35;
+    transition:background .3s,border-color .3s;
+    display:flex;flex-direction:column;gap:6px;
+    font-size:12px;
+  }
+  #panel h3{
+    margin:0 0 8px;font-size:14px;color:var(--accent2);
+    border-bottom:1px solid var(--panel-border);padding-bottom:6px;
+    transition:color .3s,border-color .3s;flex:none;
+  }
+  #panel h3:not(:first-child){margin-top:8px;}
+
+  .field{margin-bottom:8px;flex:none;}
+  .field .row{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:12px;color:var(--muted);margin-bottom:2px;
+    transition:color .3s;gap:8px;
+  }
+  .field .row b{color:var(--text);transition:color .3s;}
+  input[type=range]{width:110px;accent-color:var(--accent);}
+  select{
+    width:110px;background:rgba(128,128,128,.1);
+    color:var(--text);border:1px solid var(--panel-border);
+    border-radius:6px;padding:4px;font-family:inherit;font-size:11.5px;
+  }
+
+  .note{
+    background:rgba(232,163,61,0.15);
+    border-right:3px solid var(--accent2);
+    padding:6px 8px;border-radius:5px;
+    font-size:0.7rem;color:var(--accent2);
+    line-height:1.5;flex:none;
+  }
+  .note ul{margin:4px 0 0;padding-right:16px;list-style:disc;}
+  .note li{margin-bottom:2px;}
+
+  .btn-row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;flex:none;}
+  .btn{
+    flex:1;padding:7px 8px;border-radius:10px;
+    border:1px solid var(--panel-border);
+    background:rgba(128,128,128,.08);
+    color:var(--text);font-size:11.5px;font-weight:bold;
+    cursor:pointer;font-family:inherit;transition:.2s;
+    min-width:fit-content;
+  }
+  .btn:hover{background:rgba(128,128,128,.15);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+  #footer{
+    position:fixed;bottom:0;left:0;right:0;
+    padding:6px 20px;text-align:center;
+    font-size:11px;color:var(--muted);
+    background:linear-gradient(0deg, var(--panel-bg) 0%, transparent 100%);
+    pointer-events:none;z-index:20;
+    font-family:'Segoe UI',system-ui,sans-serif;
+    transition:color .3s,background .3s;
+    height:28px;line-height:16px;
+  }
+  #footer strong{color:var(--accent2);transition:color .3s;}
+
+  #status{
+    position:fixed;top:130px;left:14px;z-index:10;
+    background:var(--panel-bg);border:1px solid var(--panel-border);
+    border-radius:10px;padding:8px 12px;color:var(--good);
+    font-family:monospace;font-size:11px;direction:ltr;display:none;
+  }
+
+  #probeHud{
+    position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+    z-index:10;background:var(--panel-bg);
+    border:1px solid var(--panel-border);border-radius:10px;
+    padding:8px 14px;color:var(--accent2);
+    font-family:monospace;font-size:13px;direction:ltr;display:none;
+  }
+
+  @media(max-width:1200px){
+    :root{--panel-width:280px;--panel-right:12px;}
+    #panel{padding:12px 14px;}
+  }
+  @media(max-width:900px){
+    :root{--panel-width:260px;--panel-right:8px;}
+    #siteHeader{height:60px;padding:8px 280px 0 140px;}
+    #titleBlock h1{font-size:15px;}
+    #titleBlock .credit{font-size:10px;}
+    #logoWrap{top:175px;height:160px;}
+    #logoWrap img{width:140px;height:140px;}
+    #logoFallback{width:140px;height:140px;font-size:4rem;}
+    #panel{top:355px;font-size:11.5px;padding:10px 12px;}
+    #breadcrumb{top:64px;font-size:11px;padding:6px 14px;}
+    input[type=range],select{width:90px;}
+  }
+  @media(max-width:650px){
+    body{overflow:auto;height:auto;}
+    #navbar{padding:8px 10px;height:auto;flex-wrap:wrap;gap:6px;}
+    .nav-brand{font-size:0.9rem;}
+    .nav-links a{padding:5px 8px;font-size:0.72rem;}
+    #siteHeader{position:static;padding:66px 8px 0;height:auto;}
+    #breadcrumb{position:static;transform:none;margin:6px auto;width:fit-content;}
+    #logoWrap{position:static;margin:8px auto;width:100px;height:100px;}
+    #logoWrap img{width:90px;height:90px;}
+    #logoFallback{width:90px;height:90px;font-size:2.8rem;}
+    #canvasHost{position:static;height:420px;}
+    #canvasHost canvas{height:420px;}
+    #panel{position:static;width:auto;margin:8px;height:auto;overflow:visible;}
+    #hint{position:static;margin:6px auto;width:fit-content;transform:none;left:auto;}
+    #footer{position:static;height:auto;padding:8px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="canvasHost"></div>
+
+<nav id="navbar">
+  <div class="nav-brand">⚛️ <span>فيزياء ماجد شلالدة</span></div>
+  <div class="nav-links">
+    <a href="../../index.html#mechanics">⚙️ الميكانيكا</a>
+    <a href="../../index.html#electricity">⚡ الكهرباء</a>
+    <a href="../../index.html#magnetism">🧲 المغناطيسية</a>
+    <a href="../../index.html#modern">🔬 الحديثة</a>
+  </div>
+  <button class="theme-toggle" id="themeToggle" aria-label="تبديل الوضع">🌙</button>
+</nav>
+
+<!-- ✅ المسار المطلوب: الرئيسية › الكهرباء الساكنة › الشحنة النقطية -->
+<div id="breadcrumb">
+  <a href="../../index.html">🏠 الرئيسية</a>
+  <span class="sep">›</span>
+  <a href="../../index.html#electricity">⚡ الكهرباء الساكنة</a>
+  <span class="sep">›</span>
+  <span class="cur">🔵 الشحنة النقطية</span>
+</div>
+
+<div id="siteHeader">
+  <div id="titleBlock">
+    <h1>خطوط المجال الكهربائي لشحنة نقطية</h1>
+    <div class="credit">إعداد وتطوير: الأستاذ ماجد شلالده &nbsp;|&nbsp; 0599870176</div>
+  </div>
+</div>
+
+<div id="logoWrap">
+  <img src="../../logo.png"
+       alt="شعار الأستاذ ماجد شلالده"
+       onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+  <div id="logoFallback">⚛️</div>
+</div>
+
+<div id="panel">
+  <h3>⚙️ محاكاة فيزيائية</h3>
+  <div class="note">
+    <ul>
+      <li>خطوط المجال تخرج من الموجبة نحو اللانهاية، وتدخل السالبة من اللانهاية.</li>
+      <li>مماس خط المجال عند نقطة = اتجاه المجال.</li>
+      <li>شدة المجال تتناسب مع كثافة الخطوط.</li>
+      <li>خطوط المجال لا تتقاطع.</li>
+    </ul>
+  </div>
+
+  <div class="field"><div class="row"><span>عدد الخطوط</span></div>
+    <input id="numLines" type="range" min="12" max="120" value="60">
+  </div>
+  <div class="field"><div class="row"><span>سرعة الدوران</span></div>
+    <input id="rotSpeed" type="range" min="0" max="20" value="4">
+  </div>
+  <div class="field"><div class="row"><span>مدى بدء الخطوط</span></div>
+    <input id="spread" type="range" min="10" max="95" value="85">
+  </div>
+  <div class="field"><div class="row"><span>سرعة الجسيمات</span></div>
+    <input id="partSpeed" type="range" min="1" max="30" value="12">
+  </div>
+  <div class="field">
+    <div class="row"><span>نوع الشحنة</span>
+      <select id="chargeType">
+        <option value="pos">موجبة (+)</option>
+        <option value="neg">سالبة (−)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn primary" id="regen">إعادة الحساب</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn" id="toggleRot">إيقاف/تشغيل الدوران</button>
+  </div>
+
+  <div class="field" style="margin-top:8px;">
+    <div class="row"><span>إظهار مقياس الكثافة</span>
+      <input type="checkbox" id="showProbe" disabled>
+    </div>
+  </div>
+  <div class="note" style="font-size:0.65rem;">يتوفر فقط بعد إيقاف الدوران التلقائي.</div>
+</div>
+
+<div id="status">جارِ حساب المجال...</div>
+<div id="hint">اسحب للتدوير • عجلة الفأرة للتكبير • اسحب الكرة الصفراء لتقريبها</div>
+<div id="probeHud"></div>
+
+<div id="footer">
+  © 2025 المنصة التفاعلية للمحاكاة الفيزيائية — إعداد <strong>الأستاذ ماجد شلالدة</strong> — 📱 0599870176
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const canvas = document.createElement('canvas');
+document.getElementById('canvasHost').appendChild(canvas);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+
+const hostEl = document.getElementById('canvasHost');
+function resizeRenderer(){
+  const w = hostEl.clientWidth || window.innerWidth;
+  const h = hostEl.clientHeight || window.innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 5000);
+camera.position.set(0, 60, 330);
+camera.lookAt(0,0,0);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const pl = new THREE.PointLight(0xffffff, 0.8);
+pl.position.set(200,200,200);
+scene.add(pl);
+
+const root = new THREE.Group();
+scene.add(root);
+
+let chargeType = 'pos';
+const CHARGE_RADIUS = 22;
+
+const chargeMat = new THREE.MeshPhongMaterial({
+  color: 0xff3355, emissive: 0xaa0022, shininess: 100,
+  transparent: true, opacity: 0.95
+});
+const chargeMesh = new THREE.Mesh(new THREE.SphereGeometry(CHARGE_RADIUS, 48, 48), chargeMat);
+root.add(chargeMesh);
+
+function makeSignTexture(isPos){
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0,0,256,256);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 26; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(78,128); ctx.lineTo(178,128); ctx.stroke();
+  if(isPos){ ctx.beginPath(); ctx.moveTo(128,78); ctx.lineTo(128,178); ctx.stroke(); }
+  return new THREE.CanvasTexture(cv);
+}
+const signMat = new THREE.MeshBasicMaterial({
+  map: makeSignTexture(true), transparent: true,
+  depthTest: false, depthWrite: false
+});
+const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(CHARGE_RADIUS*1.2, CHARGE_RADIUS*1.2), signMat);
+signMesh.position.set(0, 0, CHARGE_RADIUS + 0.5);
+signMesh.renderOrder = 999;
+root.add(signMesh);
+
+const logoTexture = new THREE.TextureLoader().load("../../logo.png");
+const logoMat = new THREE.MeshBasicMaterial({ map: logoTexture, transparent:true, side:THREE.DoubleSide, depthWrite:false, opacity:0.25 });
+const logoMesh = new THREE.Mesh(new THREE.CircleGeometry(CHARGE_RADIUS*0.95, 48), logoMat);
+logoMesh.renderOrder = 998;
+logoMesh.position.z = CHARGE_RADIUS * 0.6;
+root.add(logoMesh);
+
+const K_CONST = 1000;
+function electricFieldAt(x, y, z){
+  const r2 = x*x + y*y + z*z;
+  const r = Math.sqrt(r2);
+  if(r < 0.5) return { Ex:0, Ey:0, Ez:0, mag:0 };
+  const q = (chargeType === 'pos') ? +1 : -1;
+  const coeff = K_CONST * q / (r2 * r);
+  const Ex = coeff * x, Ey = coeff * y, Ez = coeff * z;
+  const mag = Math.sqrt(Ex*Ex + Ey*Ey + Ez*Ez);
+  return { Ex, Ey, Ez, mag };
+}
+
+let loopGroup = new THREE.Group();
+root.add(loopGroup);
+let tracks = [];
+
+function randColor(){
+  const c = new THREE.Color();
+  c.setHSL(Math.random(), 0.75, 0.62);
+  return c;
+}
+
+function buildFieldLines(n, spreadPct){
+  while(loopGroup.children.length){
+    const obj = loopGroup.children.pop();
+    if(obj.geometry) obj.geometry.dispose();
+    if(obj.material) obj.material.dispose();
+  }
+  root.remove(loopGroup);
+  loopGroup = new THREE.Group();
+  tracks = [];
+
+  const isPos = chargeType === 'pos';
+  const insideColor  = isPos ? [1.0, 0.45, 0.55] : [0.45, 0.65, 1.0];
+  const outsideColor = isPos ? [1.0, 0.85, 0.85] : [0.85, 0.90, 1.0];
+
+  const rStart = CHARGE_RADIUS * 1.05;
+  const rEnd   = CHARGE_RADIUS * 1.05 + (spreadPct/100) * 380;
+
+  const phi = Math.PI * (3 - Math.sqrt(5));
+
+  for(let i=0; i<n; i++){
+    const y = 1 - (i / Math.max(1, n-1)) * 2;
+    const radius = Math.sqrt(Math.max(0, 1 - y*y));
+    const theta = phi * i;
+    const dir = new THREE.Vector3(
+      Math.cos(theta) * radius, y, Math.sin(theta) * radius
+    ).normalize();
+
+    const p0 = dir.clone().multiplyScalar(rStart);
+    const p1 = dir.clone().multiplyScalar(rEnd);
+
+    const geo = new THREE.BufferGeometry().setFromPoints([p0, p1]);
+    geo.setAttribute('color', new THREE.Float32BufferAttribute([
+      insideColor[0], insideColor[1], insideColor[2],
+      outsideColor[0], outsideColor[1], outsideColor[2]
+    ], 3));
+    const mat = new THREE.LineBasicMaterial({ vertexColors:true, transparent:true, opacity:0.55 });
+    loopGroup.add(new THREE.Line(geo, mat));
+
+    const curve = new THREE.LineCurve3(p0, p1);
+    const lineLength = rEnd - rStart;
+    const dotCount = Math.max(6, Math.floor(lineLength / 18));
+
+    const dots = [];
+    for(let d=0; d<dotCount; d++){
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(1.7, 8, 8),
+        new THREE.MeshBasicMaterial({ color: randColor() })
+      );
+      loopGroup.add(dot);
+      const initialPhase = d / dotCount;
+      dots.push({ mesh: dot, phase: initialPhase, speed: 0.6 + Math.random() * 0.8 });
+      dot.position.copy(curve.getPointAt(initialPhase));
+    }
+    tracks.push({ curve, dots, isPos });
+  }
+  root.add(loopGroup);
+}
+
+const probe = new THREE.Mesh(
+  new THREE.TorusGeometry(CHARGE_RADIUS*2.2, 2.6, 16, 48),
+  new THREE.MeshBasicMaterial({ color:0xffd23f })
+);
+probe.rotation.y = Math.PI/2;
+probe.position.set(CHARGE_RADIUS + 80, 0, 0);
+probe.visible = false;
+root.add(probe);
+
+const raycaster = new THREE.Raycaster();
+const mouseNDC = new THREE.Vector2();
+let draggingProbe = false;
+const dragPlane = new THREE.Plane();
+const dragPoint = new THREE.Vector3();
+
+function updateProbeHud(){
+  const p = probe.position;
+  const f = electricFieldAt(p.x, p.y, p.z);
+  document.getElementById('probeHud').textContent =
+    `r = ${p.length().toFixed(1)}   |E| ≈ ${f.mag.toExponential(2)}`;
+}
+
+let autoRotate = true;
+let rotSpeed = parseInt(document.getElementById('rotSpeed').value)/1000;
+let isDragging = false;
+let prevX = 0, prevY = 0;
+let targetRotY = 1.35, targetRotX = 0.55;
+let curRotY = targetRotY, curRotX = targetRotX;
+
+function setNDC(e){
+  const rect = canvas.getBoundingClientRect();
+  mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+}
+
+canvas.addEventListener('pointerdown', e=>{
+  if(!probe.visible){ isDragging = true; prevX = e.clientX; prevY = e.clientY; return; }
+  setNDC(e);
+  raycaster.setFromCamera(mouseNDC, camera);
+  const hit = raycaster.intersectObject(probe, false);
+  if(hit.length > 0){
+    draggingProbe = true;
+    const camDir = new THREE.Vector3();
+    camera.getWorldDirection(camDir);
+    dragPlane.setFromNormalAndCoplanarPoint(camDir, probe.getWorldPosition(new THREE.Vector3()));
+    return;
+  }
+  isDragging = true; prevX = e.clientX; prevY = e.clientY;
+});
+window.addEventListener('pointerup', ()=>{ isDragging = false; draggingProbe = false; });
+window.addEventListener('pointermove', e=>{
+  if(draggingProbe){
+    setNDC(e);
+    raycaster.setFromCamera(mouseNDC, camera);
+    if(raycaster.ray.intersectPlane(dragPlane, dragPoint)){
+      const local = root.worldToLocal(dragPoint.clone());
+      const r = local.length();
+      const maxR = CHARGE_RADIUS * 12;
+      if(r > 0.001){
+        local.multiplyScalar(Math.min(r, maxR) / r);
+        probe.position.copy(local);
+      }
+      updateProbeHud();
+    }
+    return;
+  }
+  if(!isDragging) return;
+  const dx = e.clientX - prevX, dy = e.clientY - prevY;
+  prevX = e.clientX; prevY = e.clientY;
+  targetRotY += dx*0.005;
+  targetRotX += dy*0.005;
+  targetRotX = Math.max(-1.3, Math.min(1.3, targetRotX));
+});
+canvas.addEventListener('wheel', e=>{
+  e.preventDefault();
+  camera.position.multiplyScalar(1 + Math.sign(e.deltaY)*0.08);
+}, { passive:false });
+
+window.addEventListener('resize', resizeRenderer);
+
+document.getElementById('numLines').addEventListener('change', rebuild);
+document.getElementById('spread').addEventListener('change', rebuild);
+document.getElementById('rotSpeed').addEventListener('input', e=>{
+  rotSpeed = parseInt(e.target.value)/1000;
+});
+
+let particleSpeed = parseInt(document.getElementById('partSpeed').value)/80;
+document.getElementById('partSpeed').addEventListener('input', e=>{
+  particleSpeed = parseInt(e.target.value)/80;
+});
+
+document.getElementById('chargeType').addEventListener('change', e=>{
+  chargeType = e.target.value;
+  updateChargeVisuals();
+  rebuild();
+});
+
+document.getElementById('regen').addEventListener('click', rebuild);
+document.getElementById('toggleRot').addEventListener('click', ()=>{
+  autoRotate = !autoRotate;
+  const sp = document.getElementById('showProbe');
+  if(autoRotate){
+    sp.disabled = true; sp.checked = false;
+    probe.visible = false;
+    document.getElementById('probeHud').style.display = 'none';
+  } else {
+    sp.disabled = false;
+  }
+});
+document.getElementById('showProbe').addEventListener('change', e=>{
+  probe.visible = e.target.checked;
+  document.getElementById('probeHud').style.display = e.target.checked ? 'block' : 'none';
+  if(e.target.checked) updateProbeHud();
+});
+
+function updateChargeVisuals(){
+  const isPos = chargeType === 'pos';
+  const color = isPos ? 0xff3355 : 0x3d8dff;
+  chargeMat.color.setHex(color);
+  chargeMat.emissive.setHex(isPos ? 0xaa0022 : 0x0a2a66);
+  signMat.map.dispose();
+  signMat.map = makeSignTexture(isPos);
+  signMat.needsUpdate = true;
+}
+updateChargeVisuals();
+
+function rebuild(){
+  const statusEl = document.getElementById('status');
+  statusEl.style.display = 'block';
+  setTimeout(()=>{
+    buildFieldLines(
+      parseInt(document.getElementById('numLines').value),
+      parseInt(document.getElementById('spread').value)
+    );
+    statusEl.style.display = 'none';
+  }, 10);
+}
+
+const clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  let dt = clock.getDelta();
+  if(dt > 0.1) dt = 0.1;
+
+  if(autoRotate) targetRotY += rotSpeed;
+  curRotY += (targetRotY - curRotY)*0.08;
+  curRotX += (targetRotX - curRotX)*0.08;
+  root.rotation.y = curRotY;
+  root.rotation.x = curRotX;
+
+  const t = clock.elapsedTime;
+  const pulse = 1 + Math.sin(t*2.2) * 0.04;
+  chargeMesh.scale.setScalar(pulse);
+
+  for(const track of tracks){
+    for(const d of track.dots){
+      const delta = particleSpeed * d.speed * dt;
+      if(track.isPos){
+        d.phase += delta;
+        if(d.phase >= 1) d.phase -= 1;
+      } else {
+        d.phase -= delta;
+        if(d.phase < 0) d.phase += 1;
+      }
+      if(d.phase < 0) d.phase = 0;
+      else if(d.phase > 1) d.phase = 1;
+      d.mesh.position.copy(track.curve.getPointAt(d.phase));
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+
+/* ===== Theme ===== */
+const themeToggle = document.getElementById('themeToggle');
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'light') {
+  document.body.classList.add('light-mode');
+  themeToggle.textContent = '☀️';
+}
+themeToggle.addEventListener('click', () => {
+  document.body.classList.toggle('light-mode');
+  const isLight = document.body.classList.contains('light-mode');
+  themeToggle.textContent = isLight ? '☀️' : '🌙';
+  localStorage.setItem('theme', isLight ? 'light' : 'dark');
+  scene.background = new THREE.Color(isLight ? 0xc5d4e8 : 0x000000);
+});
+
+resizeRenderer();
+rebuild();
+animate();
+</script>
+</body>
+</html>

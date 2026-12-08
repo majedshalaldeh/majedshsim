@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مجال كهربائي منتظم وشحنات اختبار | الأستاذ ماجد شلالدة</title>
+<style>
+  :root{
+    --bg-color:#0b1329; --bg-secondary:#0f1a35;
+    --main-card-bg:#1c2541; --sub-card-bg:#3a506b;
+    --text-color:#ffffff; --text-muted:#c0c8d8;
+    --accent-cyan:#00b4d8; --accent-green:#06d6a0;
+    --accent-gold:#ffd166; --accent-purple:#b185ff;
+    --accent-red:#ef476f; --accent-orange:#f77f00;
+    --border-soft:rgba(255,255,255,0.08);
+    --shadow-soft:0 10px 30px rgba(0,0,0,0.3);
+    --radius-sm:8px; --radius-md:12px; --radius-lg:16px;
+    --transition-fast:0.2s ease; --transition-normal:0.3s ease;
+
+    --panel-bg: rgba(18,22,32,0.82);
+    --panel-border: rgba(255,255,255,0.08);
+    --accent: #5b8cff; --accent2: #ffb545;
+    --text: #eef1f7; --muted: #9aa3b5;
+    --danger: #ff5d5d; --good: #38d996;
+
+    --panel-width: 300px;
+    --panel-right: 16px;
+
+    --scene-bg: #0b0e14;
+    --viewer-bg: #000000;
+  }
+
+  body.light-mode{
+    --bg-color:#f0f4f8; --bg-secondary:#e2e8f0;
+    --main-card-bg:#ffffff; --sub-card-bg:#e8eef5;
+    --text-color:#1a202c; --text-muted:#4a5568;
+    --border-soft:rgba(0,0,0,0.08);
+    --shadow-soft:0 10px 30px rgba(0,0,0,0.08);
+
+    --panel-bg: rgba(255,255,255,0.94);
+    --panel-border: rgba(0,0,0,0.12);
+    --accent: #2563eb; --accent2: #c2410c;
+    --text: #0f172a; --muted: #475569;
+    --danger: #dc2626; --good: #059669;
+
+    --scene-bg: #dbe6f5;
+    --viewer-bg: #c5d4e8;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;width:100%;height:100%;
+    overflow:hidden;background:var(--scene-bg);
+    font-family:"Tahoma","Segoe UI",Arial,sans-serif;
+    color:var(--text);
+    transition:background .3s,color .3s;
+  }
+
+  #canvasHost{position:fixed;inset:0;z-index:1;}
+  #canvasHost canvas{display:block;width:100%;height:100%;cursor:grab;}
+  #canvasHost canvas:active{cursor:grabbing;}
+
+  #navbar{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:12px 24px;
+    background:rgba(28,37,65,0.92);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border-soft);
+    height:56px;
+    font-family:'Segoe UI',system-ui,-apple-system,Tahoma,Arial,sans-serif;
+  }
+  body.light-mode #navbar{background:rgba(255,255,255,0.92);}
+  .nav-brand{
+    font-size:1.05rem;font-weight:bold;
+    color:var(--accent-orange);
+    display:flex;align-items:center;gap:8px;
+  }
+  .nav-links{display:flex;gap:6px;flex-wrap:wrap;}
+  .nav-links a{
+    color:var(--text-color);text-decoration:none;
+    padding:8px 14px;border-radius:var(--radius-sm);
+    font-size:0.88rem;
+    transition:background .2s,color .2s;
+  }
+  .nav-links a:hover{background:var(--accent-orange);color:#000;}
+  .theme-toggle{
+    background:transparent;border:1px solid var(--border-soft);
+    color:var(--text-color);font-size:1.1rem;
+    width:36px;height:36px;border-radius:50%;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .2s,background .2s;
+  }
+  .theme-toggle:hover{transform:rotate(20deg);background:var(--sub-card-bg);}
+
+  #breadcrumb{
+    position:fixed;top:70px;left:50%;transform:translateX(-50%);
+    z-index:40;
+    display:flex;align-items:center;gap:8px;
+    padding:8px 18px;
+    background:var(--panel-bg);
+    border:1px solid var(--panel-border);border-radius:10px;
+    font-size:12px;color:var(--muted);
+    font-family:'Segoe UI',system-ui,sans-serif;
+    backdrop-filter:blur(8px);
+    transition:background .3s,border-color .3s,color .3s;
+    max-width:calc(100vw - 20px);
+    flex-wrap:wrap;
+  }
+  #breadcrumb a{color:var(--accent);text-decoration:none;transition:color .2s;}
+  #breadcrumb a:hover{color:var(--accent2);}
+  #breadcrumb .sep{opacity:0.5;}
+  #breadcrumb .cur{color:var(--text);font-weight:600;}
+
+  #siteHeader{
+    position:fixed;top:105px;left:0;right:0;
+    height:70px;
+    padding:10px 380px 0;
+    text-align:center;
+    z-index:25;pointer-events:none;
+  }
+  #titleBlock{max-width:900px;margin:0 auto;text-align:center;pointer-events:none;}
+  #titleBlock h1{
+    margin:0;font-size:19px;line-height:1.45;
+    color:var(--accent2);letter-spacing:.2px;
+    text-shadow:0 2px 8px rgba(0,0,0,.15);
+    transition:color .3s;
+  }
+  #titleBlock .credit{
+    font-size:11.5px;color:var(--muted);
+    margin-top:4px;white-space:nowrap;
+    transition:color .3s;
+  }
+
+  #logoWrap{
+    position:fixed;top:190px;
+    right:var(--panel-right);
+    width:var(--panel-width);
+    height:200px;
+    display:flex;justify-content:center;align-items:center;
+    z-index:30;pointer-events:none;
+  }
+  #logoWrap img{
+    width:180px;height:180px;border-radius:50%;
+    background:#fff;object-fit:cover;
+    box-shadow:0 6px 30px rgba(0,0,0,.5),0 0 0 4px rgba(255,255,255,.08);
+    border:3px solid rgba(255,255,255,.2);
+    transition:box-shadow .3s,border-color .3s,transform .3s;
+  }
+  #logoWrap img:hover{transform:scale(1.03);}
+  body.light-mode #logoWrap img{
+    box-shadow:0 6px 30px rgba(0,0,0,.2),0 0 0 4px rgba(0,0,0,.05);
+    border-color:rgba(0,0,0,.1);
+  }
+  #logoFallback{
+    display:none;width:180px;height:180px;border-radius:50%;
+    background:linear-gradient(135deg,#f77f00,#00b4d8);
+    align-items:center;justify-content:center;font-size:5.5rem;
+    box-shadow:0 6px 30px rgba(0,0,0,.5),0 0 0 4px rgba(255,255,255,.08);
+    border:3px solid rgba(255,255,255,.2);color:#fff;
+  }
+
+  #hint{
+    position:fixed;bottom:44px;left:50%;transform:translateX(-50%);
+    color:var(--muted);font-size:12px;
+    background:var(--panel-bg);padding:6px 14px;border-radius:20px;
+    pointer-events:none;z-index:5;
+    border:1px solid var(--panel-border);
+    transition:background .3s,border-color .3s,color .3s;
+  }
+
+  #panel{
+    position:fixed;top:400px;
+    right:var(--panel-right);
+    width:var(--panel-width);
+    bottom:36px;
+    overflow:hidden;
+    background:var(--panel-bg);
+    border:1px solid var(--panel-border);
+    border-radius:16px;
+    padding:12px 14px;
+    color:var(--text);backdrop-filter:blur(10px);
+    z-index:35;
+    transition:background .3s,border-color .3s;
+    display:flex;flex-direction:column;gap:4px;
+    font-size:11.5px;
+  }
+  #panel h3{
+    margin:0 0 6px;font-size:13.5px;color:var(--accent2);
+    border-bottom:1px solid var(--panel-border);padding-bottom:5px;
+    transition:color .3s,border-color .3s;flex:none;
+  }
+  #panel .section-title{
+    font-size:10.5px;color:var(--accent);margin:6px 0 2px 0;
+    border-top:1px solid var(--panel-border);
+    padding-top:5px;font-weight:600;flex:none;
+  }
+
+  .field{margin-bottom:5px;flex:none;}
+  .field .row{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:11.5px;color:var(--muted);margin-bottom:1px;
+    transition:color .3s;gap:8px;
+  }
+  .field .row b{color:var(--text);transition:color .3s;}
+  input[type=range]{width:100px;accent-color:var(--accent);height:14px;}
+  input[type=checkbox]{accent-color:var(--accent);}
+  select{
+    width:110px;background:rgba(128,128,128,.1);
+    color:var(--text);border:1px solid var(--panel-border);
+    border-radius:6px;padding:3px;font-family:inherit;font-size:11px;
+  }
+
+  .note{
+    background:rgba(232,163,61,0.15);
+    border-right:3px solid var(--accent2);
+    padding:5px 7px;border-radius:5px;
+    font-size:0.66rem;color:var(--accent2);
+    line-height:1.45;flex:none;
+  }
+
+  .btn-row{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;flex:none;}
+  .btn{
+    flex:1;padding:6px 7px;border-radius:9px;
+    border:1px solid var(--panel-border);
+    background:rgba(128,128,128,.08);
+    color:var(--text);font-size:11px;font-weight:bold;
+    cursor:pointer;font-family:inherit;transition:.2s;
+    min-width:fit-content;
+  }
+  .btn:hover{background:rgba(128,128,128,.15);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+  #telemetry{
+    position:fixed;bottom:50px;left:14px;z-index:10;
+    background:var(--panel-bg);border:1px solid var(--panel-border);
+    border-radius:10px;padding:8px 12px;color:var(--good);
+    font-family:monospace;font-size:11px;direction:ltr;
+    line-height:1.5;min-width:180px;
+  }
+  #telemetry .label{color:var(--muted);}
+  #telemetry .val{color:var(--accent2);}
+
+  #footer{
+    position:fixed;bottom:0;left:0;right:0;
+    padding:6px 20px;text-align:center;
+    font-size:11px;color:var(--muted);
+    background:linear-gradient(0deg, var(--panel-bg) 0%, transparent 100%);
+    pointer-events:none;z-index:20;
+    font-family:'Segoe UI',system-ui,sans-serif;
+    transition:color .3s,background .3s;
+    height:28px;line-height:16px;
+  }
+  #footer strong{color:var(--accent2);transition:color .3s;}
+
+  #status{
+    position:fixed;top:130px;left:14px;z-index:10;
+    background:var(--panel-bg);border:1px solid var(--panel-border);
+    border-radius:10px;padding:8px 12px;color:var(--good);
+    font-family:monospace;font-size:11px;direction:ltr;display:none;
+  }
+
+  @media(max-width:1200px){
+    :root{--panel-width:280px;--panel-right:12px;}
+    #panel{padding:10px 12px;}
+  }
+  @media(max-width:900px){
+    :root{--panel-width:260px;--panel-right:8px;}
+    #siteHeader{height:60px;padding:8px 280px 0 140px;}
+    #titleBlock h1{font-size:15px;}
+    #titleBlock .credit{font-size:10px;}
+    #logoWrap{top:175px;height:160px;}
+    #logoWrap img{width:140px;height:140px;}
+    #logoFallback{width:140px;height:140px;font-size:4rem;}
+    #panel{top:355px;font-size:11px;padding:8px 10px;}
+    #breadcrumb{top:64px;font-size:11px;padding:6px 14px;}
+    input[type=range],select{width:80px;}
+  }
+  @media(max-width:650px){
+    body{overflow:auto;height:auto;}
+    #navbar{padding:8px 10px;height:auto;flex-wrap:wrap;gap:6px;}
+    .nav-brand{font-size:0.9rem;}
+    .nav-links a{padding:5px 8px;font-size:0.72rem;}
+    #siteHeader{position:static;padding:66px 8px 0;height:auto;}
+    #breadcrumb{position:static;transform:none;margin:6px auto;width:fit-content;}
+    #logoWrap{position:static;margin:8px auto;width:100px;height:100px;}
+    #logoWrap img{width:90px;height:90px;}
+    #logoFallback{width:90px;height:90px;font-size:2.8rem;}
+    #canvasHost{position:static;height:420px;}
+    #canvasHost canvas{height:420px;}
+    #panel{position:static;width:auto;margin:8px;height:auto;overflow:visible;}
+    #hint{position:static;margin:6px auto;width:fit-content;transform:none;left:auto;}
+    #telemetry{position:static;margin:6px auto;width:fit-content;left:auto;}
+    #footer{position:static;height:auto;padding:8px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="canvasHost"></div>
+
+<nav id="navbar">
+  <div class="nav-brand">⚛️ <span>فيزياء ماجد شلالدة</span></div>
+  <div class="nav-links">
+    <a href="../../index.html#mechanics">⚙️ الميكانيكا</a>
+    <a href="../../index.html#electricity">⚡ الكهرباء</a>
+    <a href="../../index.html#magnetism">🧲 المغناطيسية</a>
+    <a href="../../index.html#modern">🔬 الحديثة</a>
+  </div>
+  <button class="theme-toggle" id="themeToggle" aria-label="تبديل الوضع">🌙</button>
+</nav>
+
+<!-- ✅ المسار المطلوب: الرئيسية › الكهرباء الساكنة › المجال الكهربائي المنتظم -->
+<div id="breadcrumb">
+  <a href="../../index.html">🏠 الرئيسية</a>
+  <span class="sep">›</span>
+  <a href="../../index.html#electricity">⚡ الكهرباء الساكنة</a>
+  <span class="sep">›</span>
+  <span class="cur">⚡ المجال الكهربائي المنتظم</span>
+</div>
+
+<div id="siteHeader">
+  <div id="titleBlock">
+    <h1>مجال كهربائي منتظم + شحنات اختبار</h1>
+    <div class="credit">إعداد وتطوير: الأستاذ ماجد شلالده &nbsp;|&nbsp; 0599870176</div>
+  </div>
+</div>
+
+<div id="logoWrap">
+  <img src="../../logo.png"
+       alt="شعار الأستاذ ماجد شلالده"
+       onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+  <div id="logoFallback">⚛️</div>
+</div>
+
+<div id="panel">
+  <h3>⚙️ محاكاة متقدمة</h3>
+  <div class="note">
+    الشحنتان تظهران عند تفعيل «إظهار الشحنات». سرعتهما تزداد تدريجياً بسبب التسارع الثابت من المجال المنتظم.
+  </div>
+
+  <div class="section-title">المجال المنتظم</div>
+  <div class="field"><div class="row"><span>عدد الخطوط</span></div>
+    <input id="numLines" type="range" min="6" max="40" value="16">
+  </div>
+  <div class="field"><div class="row"><span>طول الخطوط</span></div>
+    <input id="lineLength" type="range" min="40" max="100" value="80">
+  </div>
+  <div class="field"><div class="row"><span>كثافة الإشارات</span></div>
+    <input id="signDensity" type="range" min="2" max="8" value="5">
+  </div>
+  <div class="field">
+    <div class="row"><span>اتجاه المجال</span>
+      <select id="fieldDir">
+        <option value="up">من + إلى −</option>
+        <option value="down">من − إلى +</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="section-title">وضع الصفيحتين</div>
+  <div class="field">
+    <div class="row"><span>الوضع</span>
+      <select id="plateOrientation">
+        <option value="horizontal">أفقي</option>
+        <option value="vertical">عمودي</option>
+      </select>
+    </div>
+  </div>
+  <div class="field"><div class="row"><span>زاوية إضافية</span></div>
+    <input id="plateRot" type="range" min="-180" max="180" value="0">
+  </div>
+  <div class="btn-row">
+    <button class="btn" id="resetRot">إعادة ضبط الزاوية</button>
+  </div>
+
+  <div class="section-title">شحنات الاختبار</div>
+  <div class="field">
+    <div class="row"><span>إظهار الشحنات</span>
+      <input type="checkbox" id="showCharges">
+    </div>
+  </div>
+  <div class="field"><div class="row"><span>تسارع الموجبة</span></div>
+    <input id="posAccel" type="range" min="1" max="30" value="10">
+  </div>
+  <div class="field"><div class="row"><span>تسارع السالبة</span></div>
+    <input id="negAccel" type="range" min="1" max="30" value="10">
+  </div>
+
+  <div class="section-title">عناصر العرض</div>
+  <div class="field">
+    <div class="row"><span>خطوط المجال</span>
+      <input type="checkbox" id="showLines" checked>
+    </div>
+  </div>
+  <div class="field">
+    <div class="row"><span>شبكة الإشارات</span>
+      <input type="checkbox" id="showSigns" checked>
+    </div>
+  </div>
+  <div class="field">
+    <div class="row"><span>الصفيحتان</span>
+      <input type="checkbox" id="showPlates" checked>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn primary" id="regen">إعادة الحساب</button>
+  </div>
+</div>
+
+<div id="status">جارِ حساب المجال...</div>
+<div id="hint">اسحب للتدوير • عجلة الفأرة للتكبير</div>
+<div id="telemetry">
+  <div><span class="label">+q velocity:</span> <span class="val" id="tposVel">0.00</span></div>
+  <div><span class="label">−q velocity:</span> <span class="val" id="tnegVel">0.00</span></div>
+</div>
+
+<div id="footer">
+  © 2025 المنصة التفاعلية للمحاكاة الفيزيائية — إعداد <strong>الأستاذ ماجد شلالدة</strong> — 📱 0599870176
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const canvas = document.createElement('canvas');
+document.getElementById('canvasHost').appendChild(canvas);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const hostEl = document.getElementById('canvasHost');
+function resizeRenderer(){
+  const w = hostEl.clientWidth || window.innerWidth;
+  const h = hostEl.clientHeight || window.innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 5000);
+camera.position.set(0, 60, 380);
+camera.lookAt(0, 0, 0);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const pl = new THREE.PointLight(0xffffff, 0.8);
+pl.position.set(200, 200, 200);
+scene.add(pl);
+
+const root = new THREE.Group();
+scene.add(root);
+
+const PLATE_WIDTH = 180;
+const PLATE_DEPTH = 120;
+const PLATE_GAP   = 140;
+const PLATE_THICK = 4;
+const TEST_RADIUS = 5;
+const DOT_RADIUS = 0.9;
+const ACCEL_SCALE = 4.0;
+
+const state = {
+  fieldDir: 'up',
+  orientation: 'horizontal',
+  signDensity: 5,
+  showCharges: false,
+  posAccel: 10,
+  negAccel: 10,
+};
+
+function getFieldAxisLocal() {
+  return state.orientation === 'horizontal'
+    ? new THREE.Vector3(0, 1, 0)
+    : new THREE.Vector3(1, 0, 0);
+}
+function getFieldSign() {
+  return state.fieldDir === 'up' ? -1 : +1;
+}
+
+const plateGroup = new THREE.Group();
+root.add(plateGroup);
+
+function makePlate(color) {
+  const geo = new THREE.BoxGeometry(PLATE_WIDTH, PLATE_THICK, PLATE_DEPTH);
+  const mat = new THREE.MeshPhongMaterial({
+    color, emissive: color, emissiveIntensity: 0.35,
+    shininess: 80, transparent: true, opacity: 0.85,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  plateGroup.add(mesh);
+  return mesh;
+}
+const plateA = makePlate(0xff3355);
+const plateB = makePlate(0x3d8dff);
+
+function makeSignTexture(isPos) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, 128, 128);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 14; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(34, 64); ctx.lineTo(94, 64); ctx.stroke();
+  if (isPos) { ctx.beginPath(); ctx.moveTo(64, 34); ctx.lineTo(64, 94); ctx.stroke(); }
+  return new THREE.CanvasTexture(cv);
+}
+const POS_TEX = makeSignTexture(true);
+const NEG_TEX = makeSignTexture(false);
+
+const signsGroup = new THREE.Group();
+plateGroup.add(signsGroup);
+
+function buildSigns() {
+  while (signsGroup.children.length) {
+    const o = signsGroup.children.pop();
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) o.material.dispose();
+  }
+  const isUp = state.fieldDir === 'up';
+  const aIsPos = isUp;
+  const bIsPos = !isUp;
+  const cols = state.signDensity;
+  const rows = Math.max(2, Math.round(state.signDensity * (PLATE_DEPTH / PLATE_WIDTH)));
+  const gapX = PLATE_WIDTH / (cols + 1);
+  const gapZ = PLATE_DEPTH / (rows + 1);
+  const signSize = Math.min(gapX, gapZ) * 0.62;
+  const isHorizontal = state.orientation === 'horizontal';
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const u = -PLATE_WIDTH / 2 + gapX * (c + 1);
+      const v = -PLATE_DEPTH / 2 + gapZ * (r + 1);
+
+      const matA = new THREE.MeshBasicMaterial({
+        map: aIsPos ? POS_TEX : NEG_TEX,
+        transparent: true, depthTest: false, depthWrite: false,
+        opacity: 0.95, side: THREE.DoubleSide,
+      });
+      const signA = new THREE.Mesh(new THREE.PlaneGeometry(signSize, signSize), matA);
+
+      const matB = new THREE.MeshBasicMaterial({
+        map: bIsPos ? POS_TEX : NEG_TEX,
+        transparent: true, depthTest: false, depthWrite: false,
+        opacity: 0.95, side: THREE.DoubleSide,
+      });
+      const signB = new THREE.Mesh(new THREE.PlaneGeometry(signSize, signSize), matB);
+
+      if (isHorizontal) {
+        signA.position.set(u, +PLATE_GAP/2 - PLATE_THICK/2 - 0.3, v);
+        signA.rotation.x = Math.PI / 2;
+        signB.position.set(u, -PLATE_GAP/2 + PLATE_THICK/2 + 0.3, v);
+        signB.rotation.x = -Math.PI / 2;
+      } else {
+        signA.position.set(+PLATE_GAP/2 - PLATE_THICK/2 - 0.3, u, v);
+        signA.rotation.y = -Math.PI / 2;
+        signB.position.set(-PLATE_GAP/2 + PLATE_THICK/2 + 0.3, u, v);
+        signB.rotation.y = Math.PI / 2;
+      }
+      signA.renderOrder = 999; signB.renderOrder = 999;
+      signsGroup.add(signA); signsGroup.add(signB);
+    }
+  }
+}
+
+const logoTexture = new THREE.TextureLoader().load('../../logo.png');
+const logoMat = new THREE.MeshBasicMaterial({
+  map: logoTexture, transparent: true, side: THREE.DoubleSide, depthWrite: false, opacity: 0.25,
+});
+const logoMesh = new THREE.Mesh(new THREE.CircleGeometry(PLATE_WIDTH * 0.22, 48), logoMat);
+logoMesh.renderOrder = 998;
+plateA.add(logoMesh);
+
+function applyPlatePositions() {
+  if (state.orientation === 'horizontal') {
+    plateA.position.set(0, +PLATE_GAP / 2, 0);
+    plateA.rotation.set(0, 0, 0);
+    plateB.position.set(0, -PLATE_GAP / 2, 0);
+    plateB.rotation.set(0, 0, 0);
+    logoMesh.position.set(0, +PLATE_THICK / 2 + 0.1, 0);
+    logoMesh.rotation.set(-Math.PI / 2, 0, 0);
+  } else {
+    plateA.position.set(+PLATE_GAP / 2, 0, 0);
+    plateA.rotation.set(0, 0, Math.PI / 2);
+    plateB.position.set(-PLATE_GAP / 2, 0, 0);
+    plateB.rotation.set(0, 0, Math.PI / 2);
+    logoMesh.position.set(+PLATE_THICK / 2 + 0.1, 0, 0);
+    logoMesh.rotation.set(0, Math.PI / 2, 0);
+  }
+}
+function applyPlateColors() {
+  const isUp = state.fieldDir === 'up';
+  const colA = isUp ? 0xff3355 : 0x3d8dff;
+  const colB = isUp ? 0x3d8dff : 0xff3355;
+  plateA.material.color.setHex(colA);
+  plateA.material.emissive.setHex(colA);
+  plateB.material.color.setHex(colB);
+  plateB.material.emissive.setHex(colB);
+}
+
+let loopGroup = new THREE.Group();
+plateGroup.add(loopGroup);
+let tracks = [];
+
+function randColor() {
+  const c = new THREE.Color();
+  c.setHSL(Math.random(), 0.75, 0.62);
+  return c;
+}
+
+function buildFieldLines(n, lengthPct) {
+  while (loopGroup.children.length) {
+    const o = loopGroup.children.pop();
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) o.material.dispose();
+  }
+  plateGroup.remove(loopGroup);
+  loopGroup = new THREE.Group();
+  tracks = [];
+
+  const startColor = [1.0, 0.45, 0.55];
+  const endColor   = [0.45, 0.65, 1.0];
+  const usableW = PLATE_WIDTH * (lengthPct / 100) * 0.9;
+  const usableD = PLATE_DEPTH * (lengthPct / 100) * 0.9;
+
+  const cols = Math.ceil(Math.sqrt(n));
+  const rows = Math.ceil(n / cols);
+  let idx = 0;
+  const sign = getFieldSign();
+  const halfGap = PLATE_GAP / 2;
+  const startCoord = -sign * (halfGap - 2);
+  const endCoord   = +sign * (halfGap - 2);
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (idx >= n) break;
+      const u = cols > 1 ? (c / (cols - 1)) - 0.5 : 0;
+      const v = rows > 1 ? (r / (rows - 1)) - 0.5 : 0;
+
+      let p0, p1;
+      if (state.orientation === 'horizontal') {
+        const x = u * usableW, z = v * usableD;
+        p0 = new THREE.Vector3(x, startCoord, z);
+        p1 = new THREE.Vector3(x, endCoord, z);
+      } else {
+        const y = u * usableW, z = v * usableD;
+        p0 = new THREE.Vector3(startCoord, y, z);
+        p1 = new THREE.Vector3(endCoord, y, z);
+      }
+
+      const geo = new THREE.BufferGeometry().setFromPoints([p0, p1]);
+      geo.setAttribute('color', new THREE.Float32BufferAttribute([
+        startColor[0], startColor[1], startColor[2],
+        endColor[0], endColor[1], endColor[2],
+      ], 3));
+      const mat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6 });
+      loopGroup.add(new THREE.Line(geo, mat));
+
+      const curve = new THREE.LineCurve3(p0, p1);
+      const dots = [];
+      const dotCount = 8;
+      for (let d = 0; d < dotCount; d++) {
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(DOT_RADIUS, 8, 8),
+          new THREE.MeshBasicMaterial({ color: randColor() })
+        );
+        loopGroup.add(dot);
+        dots.push({ mesh: dot, phase: d / dotCount, speed: 0.6 + Math.random() * 0.8 });
+        dot.position.copy(curve.getPointAt(d / dotCount));
+      }
+      tracks.push({ curve, dots });
+      idx++;
+    }
+  }
+  plateGroup.add(loopGroup);
+}
+
+function makeTestSignTexture(isPos) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, 128, 128);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 18; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(34, 64); ctx.lineTo(94, 64); ctx.stroke();
+  if (isPos) { ctx.beginPath(); ctx.moveTo(64, 34); ctx.lineTo(64, 94); ctx.stroke(); }
+  return new THREE.CanvasTexture(cv);
+}
+
+function makeTestCharge(isPos, color) {
+  const g = new THREE.Group();
+  const sphere = new THREE.Mesh(
+    new THREE.SphereGeometry(TEST_RADIUS, 24, 24),
+    new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: 0.5, shininess: 100 })
+  );
+  g.add(sphere);
+  const sign = new THREE.Mesh(
+    new THREE.PlaneGeometry(TEST_RADIUS * 1.3, TEST_RADIUS * 1.3),
+    new THREE.MeshBasicMaterial({
+      map: makeTestSignTexture(isPos),
+      transparent: true, depthTest: false, depthWrite: false,
+    })
+  );
+  sign.position.z = TEST_RADIUS + 0.3;
+  sign.renderOrder = 999;
+  g.add(sign);
+  plateGroup.add(g);
+  return g;
+}
+
+const posCharge = makeTestCharge(true,  0xff5566);
+const negCharge = makeTestCharge(false, 0x5588ff);
+const posVelocity = { value: 0 };
+const negVelocity = { value: 0 };
+
+function resetChargePositions() {
+  const halfGap = PLATE_GAP / 2;
+  const offset = TEST_RADIUS + 6;
+  const sign = getFieldSign();
+  const positiveCoord = -sign * halfGap;
+  const negativeCoord = +sign * halfGap;
+
+  if (state.orientation === 'horizontal') {
+    posCharge.position.set(-30, positiveCoord - sign * offset, 0);
+    negCharge.position.set(+30, negativeCoord + sign * offset, 0);
+  } else {
+    posCharge.position.set(positiveCoord - sign * offset, -30, 0);
+    negCharge.position.set(negativeCoord + sign * offset, +30, 0);
+  }
+  posVelocity.value = 0;
+  negVelocity.value = 0;
+}
+
+function refreshAll() {
+  applyPlatePositions();
+  applyPlateColors();
+  buildSigns();
+  buildFieldLines(
+    parseInt(document.getElementById('numLines').value),
+    parseInt(document.getElementById('lineLength').value)
+  );
+  resetChargePositions();
+  updateChargeVisibility();
+}
+
+function updateChargeVisibility() {
+  posCharge.visible = state.showCharges;
+  negCharge.visible = state.showCharges;
+}
+
+function updateTestCharges(dt) {
+  if (!state.showCharges) return;
+  const axis = getFieldAxisLocal();
+  const sign = getFieldSign();
+  const halfGap = PLATE_GAP / 2;
+  const bound = halfGap - TEST_RADIUS;
+
+  if (draggingCharge !== posCharge) {
+    const a_pos = sign * state.posAccel * ACCEL_SCALE;
+    posVelocity.value += a_pos * dt;
+    posCharge.position.addScaledVector(axis, posVelocity.value * dt);
+    const along = posCharge.position.dot(axis);
+    if (Math.abs(along) > bound) {
+      const clamped = Math.sign(along) * bound;
+      posCharge.position.addScaledVector(axis, clamped - along);
+      posVelocity.value = 0;
+    }
+    clampCharge(posCharge);
+  } else {
+    posVelocity.value = 0;
+  }
+
+  if (draggingCharge !== negCharge) {
+    const a_neg = -sign * state.negAccel * ACCEL_SCALE;
+    negVelocity.value += a_neg * dt;
+    negCharge.position.addScaledVector(axis, negVelocity.value * dt);
+    const along = negCharge.position.dot(axis);
+    if (Math.abs(along) > bound) {
+      const clamped = Math.sign(along) * bound;
+      negCharge.position.addScaledVector(axis, clamped - along);
+      negVelocity.value = 0;
+    }
+    clampCharge(negCharge);
+  } else {
+    negVelocity.value = 0;
+  }
+
+  const tpos = document.getElementById('tposVel');
+  const tneg = document.getElementById('tnegVel');
+  if (tpos) tpos.textContent = Math.abs(posVelocity.value).toFixed(2);
+  if (tneg) tneg.textContent = Math.abs(negVelocity.value).toFixed(2);
+}
+
+function clampCharge(charge) {
+  const halfGap = PLATE_GAP / 2;
+  const halfW = PLATE_WIDTH / 2;
+  const halfD = PLATE_DEPTH / 2;
+  const r = TEST_RADIUS;
+  if (state.orientation === 'horizontal') {
+    charge.position.y = THREE.MathUtils.clamp(charge.position.y, -halfGap + r, halfGap - r);
+    charge.position.x = THREE.MathUtils.clamp(charge.position.x, -halfW + r, halfW - r);
+    charge.position.z = THREE.MathUtils.clamp(charge.position.z, -halfD + r, halfD - r);
+  } else {
+    charge.position.x = THREE.MathUtils.clamp(charge.position.x, -halfGap + r, halfGap - r);
+    charge.position.y = THREE.MathUtils.clamp(charge.position.y, -halfW + r, halfW - r);
+    charge.position.z = THREE.MathUtils.clamp(charge.position.z, -halfD + r, halfD - r);
+  }
+}
+
+let isDragging = false;
+let prevX = 0, prevY = 0;
+let targetRotY = 0.6, targetRotX = 0.35;
+let curRotY = targetRotY, curRotX = targetRotX;
+
+let draggingCharge = null;
+const raycaster = new THREE.Raycaster();
+const mouseNDC = new THREE.Vector2();
+const dragPlane = new THREE.Plane();
+const dragPoint = new THREE.Vector3();
+const camDir = new THREE.Vector3();
+
+function setNDC(e) {
+  const rect = canvas.getBoundingClientRect();
+  mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  setNDC(e);
+  raycaster.setFromCamera(mouseNDC, camera);
+  if (state.showCharges) {
+    const hitsPos = raycaster.intersectObject(posCharge, true);
+    const hitsNeg = raycaster.intersectObject(negCharge, true);
+    if (hitsPos.length > 0) {
+      draggingCharge = posCharge; posVelocity.value = 0;
+      camera.getWorldDirection(camDir);
+      dragPlane.setFromNormalAndCoplanarPoint(camDir, posCharge.getWorldPosition(new THREE.Vector3()));
+      return;
+    }
+    if (hitsNeg.length > 0) {
+      draggingCharge = negCharge; negVelocity.value = 0;
+      camera.getWorldDirection(camDir);
+      dragPlane.setFromNormalAndCoplanarPoint(camDir, negCharge.getWorldPosition(new THREE.Vector3()));
+      return;
+    }
+  }
+  isDragging = true;
+  prevX = e.clientX; prevY = e.clientY;
+});
+
+window.addEventListener('pointerup', () => { isDragging = false; draggingCharge = null; });
+
+window.addEventListener('pointermove', (e) => {
+  if (draggingCharge) {
+    setNDC(e);
+    raycaster.setFromCamera(mouseNDC, camera);
+    if (raycaster.ray.intersectPlane(dragPlane, dragPoint)) {
+      const local = plateGroup.worldToLocal(dragPoint.clone());
+      draggingCharge.position.copy(local);
+      clampCharge(draggingCharge);
+    }
+    return;
+  }
+  if (!isDragging) return;
+  const dx = e.clientX - prevX, dy = e.clientY - prevY;
+  prevX = e.clientX; prevY = e.clientY;
+  targetRotY += dx * 0.005;
+  targetRotX += dy * 0.005;
+  targetRotX = Math.max(-1.3, Math.min(1.3, targetRotX));
+});
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  camera.position.multiplyScalar(1 + Math.sign(e.deltaY) * 0.08);
+}, { passive: false });
+
+window.addEventListener('resize', resizeRenderer);
+
+const el = (id) => document.getElementById(id);
+
+el('numLines').addEventListener('change', () =>
+  buildFieldLines(parseInt(el('numLines').value), parseInt(el('lineLength').value))
+);
+el('lineLength').addEventListener('change', () =>
+  buildFieldLines(parseInt(el('numLines').value), parseInt(el('lineLength').value))
+);
+el('signDensity').addEventListener('input', (e) => {
+  state.signDensity = parseInt(e.target.value);
+  buildSigns();
+});
+
+el('fieldDir').addEventListener('change', (e) => {
+  state.fieldDir = e.target.value;
+  refreshAll();
+});
+el('plateOrientation').addEventListener('change', (e) => {
+  state.orientation = e.target.value;
+  refreshAll();
+});
+el('plateRot').addEventListener('input', (e) => {
+  const deg = parseInt(e.target.value);
+  plateGroup.rotation.y = deg * Math.PI / 180;
+});
+el('resetRot').addEventListener('click', () => {
+  el('plateRot').value = 0;
+  plateGroup.rotation.y = 0;
+});
+
+el('showCharges').addEventListener('change', (e) => {
+  state.showCharges = e.target.checked;
+  updateChargeVisibility();
+  if (state.showCharges) resetChargePositions();
+});
+
+el('posAccel').addEventListener('input', (e) => { state.posAccel = parseInt(e.target.value); });
+el('negAccel').addEventListener('input', (e) => { state.negAccel = parseInt(e.target.value); });
+
+el('showLines').addEventListener('change', (e) => { loopGroup.visible = e.target.checked; });
+el('showSigns').addEventListener('change', (e) => { signsGroup.visible = e.target.checked; });
+el('showPlates').addEventListener('change', (e) => {
+  plateA.visible = e.target.checked;
+  plateB.visible = e.target.checked;
+  logoMesh.visible = e.target.checked;
+});
+
+el('regen').addEventListener('click', () => {
+  el('status').style.display = 'block';
+  setTimeout(() => {
+    buildFieldLines(parseInt(el('numLines').value), parseInt(el('lineLength').value));
+    el('status').style.display = 'none';
+  }, 10);
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  let dt = clock.getDelta();
+  if (dt > 0.05) dt = 0.05;
+
+  curRotY += (targetRotY - curRotY) * 0.08;
+  curRotX += (targetRotX - curRotX) * 0.08;
+  root.rotation.y = curRotY;
+  root.rotation.x = curRotX;
+
+  for (const track of tracks) {
+    for (const d of track.dots) {
+      const delta = 0.15 * d.speed * dt;
+      d.phase += delta;
+      if (d.phase >= 1) d.phase -= 1;
+      d.mesh.position.copy(track.curve.getPointAt(d.phase));
+    }
+  }
+
+  updateTestCharges(dt);
+  renderer.render(scene, camera);
+}
+
+/* ===== Theme ===== */
+const themeToggle = document.getElementById('themeToggle');
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'light') {
+  document.body.classList.add('light-mode');
+  themeToggle.textContent = '☀️';
+}
+themeToggle.addEventListener('click', () => {
+  document.body.classList.toggle('light-mode');
+  const isLight = document.body.classList.contains('light-mode');
+  themeToggle.textContent = isLight ? '☀️' : '🌙';
+  localStorage.setItem('theme', isLight ? 'light' : 'dark');
+  scene.background = new THREE.Color(isLight ? 0xc5d4e8 : 0x000000);
+});
+
+resizeRenderer();
+refreshAll();
+animate();
+</script>
+</body>
+</html>
