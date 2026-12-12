@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مسارات المقذوف من 0° إلى 90° | الأستاذ ماجد شلالدة</title>
+<style>
+:root{--bg-color:#0b1329;--bg-secondary:#0f1a35;--main-card-bg:#1c2541;--sub-card-bg:#3a506b;--text-color:#fff;--text-muted:#c0c8d8;
+--accent-cyan:#00b4d8;--accent-orange:#f77f00;--border-soft:rgba(255,255,255,.08);--shadow-soft:0 10px 30px rgba(0,0,0,.3);
+--radius-sm:8px;--radius-lg:16px;--transition-fast:.2s ease;--transition-normal:.3s ease}
+body.light-mode{--bg-color:#f0f4f8;--bg-secondary:#e2e8f0;--main-card-bg:#fff;--sub-card-bg:#e8eef5;--text-color:#1a202c;--text-muted:#4a5568;--border-soft:rgba(0,0,0,.08);--shadow-soft:0 10px 30px rgba(0,0,0,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{--panel:var(--main-card-bg);--ink:var(--text-color);--muted:var(--text-muted);--grid:var(--border-soft);--accent:var(--accent-orange);
+font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg-color);color:var(--text-color);margin:0;min-height:100vh;line-height:1.6;transition:background-color var(--transition-normal),color var(--transition-normal)}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--bg-color)}::-webkit-scrollbar-thumb{background:var(--sub-card-bg);border-radius:5px}::-webkit-scrollbar-thumb:hover{background:var(--accent-orange)}
+.navbar{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:rgba(28,37,65,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border-soft)}
+body.light-mode .navbar{background:rgba(255,255,255,.92)}
+.nav-brand{font-size:1.1rem;font-weight:bold;color:var(--accent-orange);display:flex;align-items:center;gap:8px}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap}
+.nav-links a{color:var(--text-color);text-decoration:none;padding:8px 14px;border-radius:var(--radius-sm);font-size:.9rem;transition:background var(--transition-fast),color var(--transition-fast)}
+.nav-links a:hover{background:var(--accent-orange);color:#000}
+.theme-toggle{background:transparent;border:1px solid var(--border-soft);color:var(--text-color);font-size:1.2rem;width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform var(--transition-fast),background var(--transition-fast)}
+.theme-toggle:hover{transform:rotate(20deg);background:var(--sub-card-bg)}
+.container{max-width:1400px;margin:0 auto;padding:10px 24px 20px}
+.breadcrumb{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:.9rem;color:var(--text-muted);flex-wrap:wrap}
+.breadcrumb a{color:var(--accent-orange);text-decoration:none}.breadcrumb a:hover{color:var(--accent-cyan)}
+.breadcrumb .separator{opacity:.5}.breadcrumb .current{color:var(--text-color);font-weight:bold}
+header.page-header{text-align:center;padding:2px 20px 14px}
+header.page-header h1{font-size:1.55rem;color:var(--accent-orange);margin:0 0 4px;line-height:1.3}
+header.page-header p{color:var(--text-muted);font-size:.92rem;margin:0 auto;max-width:760px}
+footer.page-footer{text-align:center;padding:30px 20px;color:var(--text-muted);font-size:.88rem;border-top:1px solid var(--border-soft);margin-top:20px}
+footer.page-footer strong{color:var(--accent-orange)}footer.page-footer p{margin:4px 0}
+.back-to-top{position:fixed;bottom:25px;left:25px;width:46px;height:46px;border-radius:50%;background:var(--accent-orange);color:#000;border:none;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(247,127,0,.4);opacity:0;pointer-events:none;transform:translateY(20px);transition:opacity var(--transition-normal),transform var(--transition-normal);z-index:99}
+.back-to-top.visible{opacity:1;pointer-events:auto;transform:translateY(0)}.back-to-top:hover{transform:translateY(-3px)}
+
+/* ===== المحاكاة ===== */
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--main-card-bg);border:1px solid var(--border-soft);border-radius:var(--radius-lg);padding:14px;box-shadow:var(--shadow-soft)}
+canvas{width:100%;display:block;aspect-ratio:2/1.15}
+.stage{position:relative}
+.counter{position:absolute;top:6px;right:12px;display:flex;align-items:center;gap:12px;pointer-events:none;line-height:1}
+.cbox{text-align:center}
+.clogo{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-orange);background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.counter small{display:block;font-size:.85rem;color:var(--muted);margin-bottom:2px}
+.counter .n{font-size:3.2rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.counter .m{display:block;font-size:.8rem;color:var(--muted);margin-top:4px}
+.controls{display:grid;gap:14px}
+label{display:flex;justify-content:space-between;font-size:.95rem;margin-bottom:2px}
+label b{color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button.btn{font:inherit;padding:8px 16px;border-radius:var(--radius-sm);border:1px solid var(--border-soft);background:var(--sub-card-bg);color:var(--text-color);cursor:pointer;transition:filter var(--transition-fast)}
+button.btn:hover{filter:brightness(1.12)}
+button.primary{background:var(--accent-orange);border-color:var(--accent-orange);color:#000;font-weight:bold;width:100%}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chk{display:flex;gap:6px;align-items:center;cursor:pointer;font-size:.92rem;width:100%}
+.bar{height:10px;border-radius:5px;margin-top:6px;background:linear-gradient(to left,hsl(0,85%,50%),hsl(60,85%,45%),hsl(120,70%,40%),hsl(180,75%,42%),hsl(220,85%,55%))}
+.barlab{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--sub-card-bg);border-radius:var(--radius-sm);padding:8px 12px}
+.stat span{display:block;font-size:.85rem;color:var(--muted)}
+.stat strong{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.note{margin:12px 0 0;color:var(--muted);font-size:.92rem}
+@media (max-width:900px){
+ .layout{grid-template-columns:1fr}.layout .stage-panel{order:-1}
+}
+@media (max-width:768px){
+ header.page-header h1{font-size:1.3rem}header.page-header p{font-size:.88rem}
+ .navbar{padding:10px 15px;flex-wrap:wrap;gap:10px}
+ .nav-links{order:3;width:100%;justify-content:center}.nav-links a{padding:6px 10px;font-size:.82rem}
+ .counter .n{font-size:2.4rem}.clogo{width:56px;height:56px}.counter{gap:8px}
+}
+@media (max-width:480px){.nav-brand span{display:none}header.page-header h1{font-size:1.15rem}}
+
+.plogo{display:block;margin:0 auto 12px;width:120px;height:120px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-orange);background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+@media (min-width:901px) and (min-height:640px),(min-width:601px) and (max-width:900px) and (min-height:800px){
+ body{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+ .navbar{flex:0 0 auto;padding:8px 24px}
+ .container{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:2px 24px 4px}
+ .breadcrumb{padding:2px 0;font-size:.82rem}
+ header.page-header{padding:0 20px 6px}
+ header.page-header h1{font-size:1.3rem;margin:0}
+ header.page-header p{font-size:.82rem}
+ .layout{flex:1;min-height:0;align-items:stretch;gap:12px;grid-template-rows:minmax(0,1fr)}
+ .layout>.panel{padding:12px;min-height:0}
+ aside.panel{overflow-y:auto}
+ .controls{gap:10px}.row{margin-top:10px;gap:8px}
+ .stage-panel{display:flex;flex-direction:column;overflow:hidden}
+ .stage{flex:1 1 0;min-height:160px}
+ #cv{position:absolute;inset:0;height:100%;aspect-ratio:auto}
+ .stats{margin-top:8px;gap:8px}.stat{padding:6px 10px}.stat strong{font-size:1.1rem}
+ .stage-panel .note{margin:8px 0 0;font-size:.82rem}
+ footer.page-footer{flex:0 0 auto;margin:0;padding:6px 20px;font-size:.8rem}
+ footer.page-footer p{display:inline-block;margin:0 10px}
+}
+@media (min-width:901px) and (min-height:640px) and (max-height:800px){
+ .plogo{width:80px;height:80px;margin-bottom:8px}.stage-panel .note{display:none}
+}
+@media (min-width:901px) and (max-width:1100px){
+ .layout{grid-template-columns:280px minmax(0,1fr)}
+}
+@media (min-width:601px) and (max-width:900px) and (min-height:800px){
+ .navbar{flex-wrap:nowrap;padding:8px 20px}
+ .nav-links{order:0;width:auto;justify-content:flex-start}.nav-links a{padding:8px 12px;font-size:.9rem}
+ header.page-header h1{font-size:1.25rem}
+ .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ aside.panel{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:12px 18px;align-items:center;overflow:visible}
+ aside .plogo{margin:0;width:96px;height:96px}
+ aside .row{margin-top:0}
+}
+@media (pointer:coarse){
+ input[type=range]{height:32px}
+ .chk{min-height:36px}.chk input{width:20px;height:20px}
+ button.btn{min-height:44px}
+ .theme-toggle{width:44px;height:44px}
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">⚛️ <span>فيزياء ماجد شلالدة</span></div>
+  <div class="nav-links">
+    <a href="../../index.html#mechanics">⚙️ الميكانيكا</a>
+    <a href="../../index.html#electricity">⚡ الكهرباء</a>
+    <a href="../../index.html#magnetism">🧲 المغناطيسية</a>
+    <a href="../../index.html#modern">🔬 الحديثة</a>
+  </div>
+  <button class="theme-toggle" id="themeToggle" aria-label="تبديل الوضع">🌙</button>
+</nav>
+
+<div class="container">
+  <div class="breadcrumb">
+    <a href="../../index.html">🏠 الرئيسية</a><span class="separator">›</span>
+    <a href="../../index.html#mechanics">⚙️ الميكانيكا</a><span class="separator">›</span>
+    <a href="vectors&amp;projectile.html">🏹 المتجهات والحركة في بعدين</a><span class="separator">›</span>
+    <span class="current">🌈 مسارات المقذوف من 0° إلى 90°</span>
+  </div>
+
+  <header class="page-header">
+    <h1>🌈 مسارات المقذوف من 0° إلى 90°</h1>
+    <p>إعداد الأستاذ ماجد شلالدة — مسار لكل زاوية بخطوة 1° مع عدّاد ونغمة تعلو مع كل درجة (بدون مقاومة هواء)</p>
+  </header>
+
+  <div class="layout">
+    <aside class="panel">
+      <img class="plogo" src="logo.png" alt="شعار الأستاذ ماجد شلالدة" onerror="logoFallback(this)">
+      <div class="controls">
+        <div><label for="ang">الزاوية <b id="angV">0°</b></label>
+          <input autocomplete="off" id="ang" type="range" min="0" max="90" step="1" value="0"></div>
+        <div><label for="v0">السرعة الابتدائية <b id="v0V">20 م/ث</b></label>
+          <input autocomplete="off" id="v0" type="range" min="5" max="60" step="1" value="20"></div>
+        <div><label for="dur">زمن كل زاوية <b id="durV">0.6 ث</b></label>
+          <input autocomplete="off" id="dur" type="range" min="0.15" max="2" step="0.05" value="0.6"></div>
+        <div><label for="g">تسارع الجاذبية <b id="gV">9.8 م/ث²</b></label>
+          <input autocomplete="off" id="g" type="range" min="1.6" max="25" step="0.1" value="9.8"></div>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="play">تشغيل: مسح من 0° إلى 90°</button>
+        <button class="btn" id="reset">إعادة</button>
+        <label class="chk"><input autocomplete="off" type="checkbox" id="keep" checked> تثبيت المسارات</label>
+        <label class="chk"><input autocomplete="off" type="checkbox" id="snd" checked> الصوت</label>
+        <label class="chk"><input autocomplete="off" type="checkbox" id="all"> إظهار كل المسارات (0–90) دفعة واحدة</label>
+      </div>
+    </aside>
+
+    <section class="panel stage-panel">
+      <div class="stage">
+        <canvas id="cv" aria-label="مسارات المقذوف"></canvas>
+        <div class="counter" aria-live="off"><div class="cbox"><small>الزاوية</small><span class="n"><span id="cnt">0</span>°</span><span class="m">المسارات: <span id="pc">1</span> / 91</span></div></div>
+      </div>
+      <div class="bar" aria-hidden="true"></div>
+      <div class="barlab"><span>0°</span><span>45°</span><span>90°</span></div>
+      <div class="stats">
+        <div class="stat"><span>المدى الأفقي</span><strong id="sR">—</strong></div>
+        <div class="stat"><span>أقصى ارتفاع</span><strong id="sH">—</strong></div>
+        <div class="stat"><span>زمن التحليق</span><strong id="sT">—</strong></div>
+      </div>
+      <p class="note">المدى الأكبر عند 45°. الزاويتان المتتامتان (مثل 30° و60°) لهما المدى نفسه، لكن ارتفاعهما وزمن تحليقهما مختلفان.</p>
+    </section>
+  </div>
+
+  <footer class="page-footer">
+    <p>© 2025 المنصة التفاعلية للمحاكاة الفيزيائية — إعداد <strong>الأستاذ ماجد شلالدة</strong></p>
+    <p>📱 0599870176</p>
+  </footer>
+</div>
+
+<button class="back-to-top" id="backToTop" aria-label="العودة للأعلى">↑</button>
+
+<script>
+function logoFallback(i){var c=['logo.png','../logo.png','../../logo.png','/logo.png'],n=(+i.dataset.n||0)+1;if(n<c.length){i.dataset.n=n;i.src=c[n];}else{i.style.display='none';}}
+</script>
+<script>
+(function(){
+  var t=document.getElementById('themeToggle');
+  try{ if(localStorage.getItem('theme')==='light'){ document.body.classList.add('light-mode'); t.textContent='☀️'; } }catch(e){}
+  t.addEventListener('click',function(){
+    document.body.classList.toggle('light-mode');
+    var l=document.body.classList.contains('light-mode');
+    t.textContent=l?'☀️':'🌙';
+    try{ localStorage.setItem('theme',l?'light':'dark'); }catch(e){}
+    window.dispatchEvent(new Event('resize'));
+  });
+  var b=document.getElementById('backToTop');
+  window.addEventListener('scroll',function(){ b.classList.toggle('visible',window.scrollY>400); },{passive:true});
+  b.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+})();
+</script>
+<script>
+(function(){
+  var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  var ang=document.getElementById('ang'), v0=document.getElementById('v0'), gg=document.getElementById('g'), dur=document.getElementById('dur');
+  var keep=document.getElementById('keep'), all=document.getElementById('all'), snd=document.getElementById('snd');
+  var playBtn=document.getElementById('play');
+  var playing=false, raf=null, curStart=0, ball=null, paused=false;
+  var css=function(n){return getComputedStyle(document.body).getPropertyValue(n).trim();};
+  function col(a,alpha){return 'hsla('+(220-a*220/90)+',85%,50%,'+alpha+')';}
+  function nice(x){var e=Math.pow(10,Math.floor(Math.log10(x))),f=x/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+  function fmt(n){return n.toFixed(1).replace('.',',');}
+
+  // ---- sound: pitch rises from 220 Hz (0°) to 880 Hz (90°)
+  var AC=null;
+  function beep(a){
+    if(!snd.checked)return;
+    try{
+      AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+      if(AC.state==='suspended')AC.resume();
+      var o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime;
+      o.type='triangle';
+      o.frequency.value=220*Math.pow(4,a/90);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.18,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.14);
+      o.connect(g);g.connect(AC.destination);
+      o.start(t);o.stop(t+0.16);
+    }catch(e){}
+  }
+
+  function draw(){
+    var V=+v0.value,G=+gg.value,A=+ang.value;
+    document.getElementById('angV').textContent=A+'°';
+    document.getElementById('cnt').textContent=A;
+    document.getElementById('v0V').textContent=V+' م/ث';
+    document.getElementById('gV').textContent=fmt(G)+' م/ث²';
+    document.getElementById('durV').textContent=(+dur.value).toFixed(2).replace('.',',')+' ث';
+
+    var dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
+    cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+
+    var ml=46,mr=14,mt=12,mb=34;
+    var Rmax=V*V/G, Hmax=Rmax/2;
+    var s=Math.min((W-ml-mr)/(Rmax*1.04),(H-mt-mb)/(Hmax*1.08));
+    var ox=ml, oy=H-mb;
+    var X=function(x){return ox+x*s;}, Y=function(y){return oy-y*s;};
+
+    var step=nice(Rmax/6);
+    ctx.font='12px "Segoe UI", Tahoma, sans-serif';
+    ctx.fillStyle=css('--muted'); ctx.strokeStyle=css('--grid'); ctx.lineWidth=1;
+    ctx.textAlign='center';
+    for(var x=0;x<=Rmax*1.04;x+=step){
+      ctx.beginPath();ctx.moveTo(X(x),oy);ctx.lineTo(X(x),mt);ctx.stroke();
+      ctx.fillText(Math.round(x*10)/10,X(x),oy+16);
+    }
+    ctx.textAlign='right';
+    for(var y=0;y<=Hmax*1.08;y+=step){
+      ctx.beginPath();ctx.moveTo(ox,Y(y));ctx.lineTo(W-mr,Y(y));ctx.stroke();
+      ctx.fillText(Math.round(y*10)/10,ox-6,Y(y)+4);
+    }
+    ctx.strokeStyle=css('--muted'); ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(ox,mt);ctx.lineTo(ox,oy);ctx.lineTo(W-mr,oy);ctx.stroke();
+    ctx.textAlign='left';ctx.fillStyle=css('--muted');
+    ctx.fillText('x (م)',W-mr-34,oy-6);
+    ctx.fillText('y (م)',ox+6,mt+10);
+
+    function path(a,lw,alpha,frac){
+      var r=a*Math.PI/180, T=2*V*Math.sin(r)/G;
+      if(T<=0)return;
+      ctx.strokeStyle=col(a,alpha); ctx.lineWidth=lw;
+      ctx.beginPath();
+      var n=Math.max(1,Math.round(80*frac));
+      for(var i=0;i<=n;i++){
+        var t=T*(i/80), px=V*Math.cos(r)*t, py=V*Math.sin(r)*t-0.5*G*t*t;
+        if(i===0)ctx.moveTo(X(px),Y(Math.max(py,0)));else ctx.lineTo(X(px),Y(Math.max(py,0)));
+      }
+      ctx.stroke();
+    }
+
+    var r=A*Math.PI/180, T=2*V*Math.sin(r)/G;
+    var R=V*V*Math.sin(2*r)/G, Hh=Math.pow(V*Math.sin(r),2)/(2*G);
+    var u=(ball&&ball.a===A)?ball.u:1;
+    var showAll=keep.checked||all.checked, last=all.checked?90:A;
+
+    if(showAll){
+      for(var k=0;k<=last;k++){ if(k!==A) path(k,1.2,0.55,1); }
+      if(last>=45&&A!==45) path(45,2,0.95,1);
+    }
+    path(A,3.2,1,u);
+
+    // the projectile
+    var tt=T*u, bx=V*Math.cos(r)*tt, by=Math.max(V*Math.sin(r)*tt-0.5*G*tt*tt,0);
+    var rad=7;
+    ctx.beginPath();ctx.arc(X(bx),Y(by)-0+0,rad,0,7);
+    ctx.fillStyle=col(A,1);ctx.fill();
+    ctx.lineWidth=2;ctx.strokeStyle=css('--panel');ctx.stroke();
+    ctx.lineWidth=1.5;ctx.strokeStyle=col(A,1);ctx.beginPath();ctx.arc(X(bx),Y(by),rad+2,0,7);ctx.stroke();
+
+    // landing marker once it has landed
+    if(u>=1&&R>0){
+      ctx.fillStyle=col(A,1);
+      ctx.beginPath();ctx.arc(X(R),Y(0),3.5,0,7);ctx.fill();
+    }
+    ctx.fillStyle=css('--ink');ctx.textAlign='center';
+    ctx.fillText(A+'°',Math.min(Math.max(X(R/2),ox+14),W-mr-14),Y(Hh)-12);
+
+    document.getElementById('pc').textContent=all.checked?91:(keep.checked?A+1:1);
+    document.getElementById('sR').textContent=fmt(R)+' م';
+    document.getElementById('sH').textContent=fmt(Hh)+' م';
+    document.getElementById('sT').textContent=fmt(T)+' ث';
+  }
+
+  var LABEL='تشغيل: مسح من 0° إلى 90°';
+  function stop(){
+    playing=false; if(raf){cancelAnimationFrame(raf);raf=null;}
+    playBtn.textContent=LABEL;
+  }
+  function loop(ts){
+    if(!playing)return;
+    var D=+dur.value*1000, u=(ts-curStart)/D;
+    if(u>=1){
+      if(+ang.value>=90){ball={a:90,u:1};draw();stop();return;}
+      ang.value=+ang.value+1; curStart=ts; u=0; beep(+ang.value);
+    }
+    ball={a:+ang.value,u:Math.max(0,u)};
+    draw();
+    raf=requestAnimationFrame(loop);
+  }
+  playBtn.onclick=function(){
+    if(playing){stop();paused=true;return;}
+    keep.checked=true; all.checked=false;
+    if(!paused||(ball&&ball.a===90&&ball.u>=1)){ang.value=0;ball=null;} paused=false;
+    playing=true; playBtn.textContent='إيقاف مؤقت';
+    curStart=performance.now(); beep(+ang.value);
+    raf=requestAnimationFrame(loop);
+  };
+  document.getElementById('reset').onclick=function(){stop();paused=false;ball=null;ang.value=0;all.checked=false;keep.checked=true;draw();};
+  ang.addEventListener('input',function(){stop();ball=null;beep(+ang.value);draw();});
+  [v0,gg,dur,keep,all].forEach(function(e){e.addEventListener('input',draw);e.addEventListener('change',draw);});
+  window.addEventListener('resize',draw);
+  if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+  document.fonts&&document.fonts.ready.then(draw);
+  if(window.ResizeObserver)new ResizeObserver(function(){draw();}).observe(cv.parentNode);
+  draw();
+})();
+</script>
+</body>
+</html>
